@@ -1,37 +1,69 @@
+from dataclasses import dataclass
 from typing import Literal
 
 from .events import CourseEventType
 
+LayoutType = Literal["loop", "linear"]
 
+
+@dataclass(slots=True, frozen=True)
 class TrackLayout:
-    def __init__(
-            self,
-            *,
-            layout: Literal["loop", "linear"],
-            width: float,
-            events: list[CourseEventType],
-            lap_distance: int | None = None
-    ):
-        self.layout = layout
-        self.width = width
-        self.events = sorted(events, key=lambda e: e.trigger_at)
-        if self.layout == "loop":
-            if not lap_distance:
-                raise ValueError(
-                    "lap_distance must be specified for loop layout")
-            self.lap_distance = lap_distance
-        else:
-            if lap_distance:
-                raise ValueError("lap_distance not needed for linear layout")
+    type: LayoutType
+    width: float
+    length: int
+    events: list[CourseEventType]
 
-    def _build_events_for_loop(self, distance: int) -> list[CourseEventType]:
+    def __post_init__(self):
+        if self.type not in ("loop", "linear"):
+            raise ValueError(
+                f"Invalid layout type: {self.type!r}. "
+                f"Expected: 'loop', 'linear'."
+            )
+
+        if self.width <= 0:
+            raise ValueError("Width must be positive")
+
+        if self.length <= 0:
+            raise ValueError(
+                "Length must be positive"
+            )
+
+        if any(
+                not 0 <= event.trigger_at <= self.length
+                for event in self.events
+        ):
+            raise ValueError(
+                "All events must be within the track's length."
+            )
+
+        object.__setattr__(
+            self,
+            "events",
+            sorted(self.events, key=lambda e: (e.trigger_at, e.id))
+        )
+
+    def _build_events_for_loop(
+            self,
+            distance: int,
+            stop_at: int
+    ) -> list[CourseEventType]:
+        if len(self.events) == 0:
+            return []
+
         event_list = []
         total_dist = distance
-        laps = total_dist // self.lap_distance + 1
+        laps = total_dist // self.length + 1
         for lap in range(laps):
-            for idx, event in enumerate(self.events[1:-1]):
-                if event.trigger_at > distance:
-                    break
+            for event in self.events[1:-1]:
+                if lap + 1 == laps:
+                    if (
+                            event.trigger_at >= distance
+                            or event.trigger_at >= stop_at
+                    ):
+                        break
+                else:
+                    if event.trigger_at >= distance:
+                        break
 
                 event_list.append(
                     event.model_copy(
@@ -39,7 +71,7 @@ class TrackLayout:
                     )
                 )
 
-            distance -= self.lap_distance
+            distance -= self.length
 
         event_list.append(
             self.events[0].model_copy(
@@ -49,10 +81,17 @@ class TrackLayout:
 
         return sorted(event_list, key=lambda e: (e.trigger_at, e.id))
 
-    def _build_events_for_linear(self, distance: int) -> list[CourseEventType]:
+    def _build_events_for_linear(
+            self,
+            distance: int,
+            stop_at: int
+    ) -> list[CourseEventType]:
+        if len(self.events) == 0:
+            return []
+
         event_list = []
         for event in self.events[1:]:
-            if event.trigger_at > distance:
+            if event.trigger_at > stop_at:
                 break
 
             event_list.append(
@@ -69,9 +108,71 @@ class TrackLayout:
 
         return sorted(event_list, key=lambda e: (e.trigger_at, e.id))
 
-    def events_until(self, distance: int) -> list[CourseEventType]:
-        if self.layout == "loop":
-            return self._build_events_for_loop(distance)
-        elif self.layout == "linear":
-            return self._build_events_for_linear(distance)
-        raise ValueError(f"Unknown layout: {self.layout!r}")
+    def _merge_chute_events(
+            self,
+            events: list[CourseEventType],
+            distance: int,
+            chute: Chute
+    ) -> list[CourseEventType]:
+        total_laps = distance // self.length if self.type == "loop" else 0
+        for event in chute.events:
+            if event.trigger_at + chute.from_dist >= distance:
+                break
+
+            events.append(
+                event.model_copy(
+                    update={
+                        "trigger_at": distance - (
+                                chute.from_dist + event.trigger_at
+                        ) - total_laps * self.length
+                    }
+                )
+            )
+
+        return sorted(events, key=lambda e: (e.trigger_at, e.id))
+
+    def events_until(
+            self,
+            distance: int,
+            chute: Chute | None = None,
+    ) -> list[CourseEventType]:
+
+        stop_at = chute.from_dist if chute else distance
+
+        if self.type == "loop":
+            events = self._build_events_for_loop(distance, stop_at)
+        elif self.type == "linear":
+            events = self._build_events_for_linear(distance, stop_at)
+
+        if chute is not None:
+            events = self._merge_chute_events(events, distance, chute)
+
+        return events
+
+
+@dataclass(slots=True, frozen=True)
+class Chute:
+    from_dist: int
+    length: int
+    events: list[CourseEventType]
+
+    def __post_init__(self):
+        if self.from_dist < 0:
+            raise ValueError("from_dist cannot be negative")
+
+        if self.length <= 0:
+            raise ValueError("Length must be positive")
+
+        if any(
+                not 0 <= event.trigger_at <= self.length
+                for event in self.events
+        ):
+            raise ValueError(
+                "Chute events must be within the chute's length."
+            )
+
+        object.__setattr__(
+            self,
+            "events",
+            sorted(self.events, key=lambda e: (e.trigger_at, e.id))
+        )
