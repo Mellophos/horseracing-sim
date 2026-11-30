@@ -4,16 +4,14 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator, \
     field_validator
 
 from .events import CourseEventType
-from ..constants import Surface, DistanceCat
+from ..constants import Surface, DistanceCat, TrackID
 
 
 class Course(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
         frozen=True,
-        serialize_by_alias=True,
         validate_by_name=True,
-        validate_by_alias=True,
     )
 
     version: str = Field(pattern=r"^course-[0-9]+\.[0-9]+\.[0-9]+$")
@@ -33,23 +31,28 @@ class Course(BaseModel):
             *,
             layout: str = "main",
             **data: Any):
-        if "version" not in data and "$version" not in data:
+        if "version" not in data:
             data["version"] = "course-0.1.0"
 
         if "id" not in data:
+            try:
+                track_id = TrackID[data["name"].upper()].value
+            except KeyError:
+                track_id = "00000"
+
             surface = data.get("surface")
             distance = data.get("distance")
 
             if surface is not None and distance is not None:
-                surface_name = (
+                surface = (
                     surface.name.lower()
                     if isinstance(surface, Surface)
                     else str(surface).lower()
                 )
 
-                data["id"] = (
-                    f"course_90000_{surface_name}_{layout.lower()}_{distance}"
-                )
+            data["id"] = (
+                f"course_{track_id}_{surface}_{layout.lower()}_{distance}"
+            )
         super().__init__(**data)
 
     @property
@@ -59,6 +62,10 @@ class Course(BaseModel):
     @property
     def layout(self) -> str:
         return self.id.split("_")[3]
+
+    @property
+    def track_id(self) -> str:
+        return f"track_{self.id.split('_')[1]}"
 
     @model_validator(mode="after")
     def validate_id_consistency(self) -> Self:
@@ -80,6 +87,8 @@ class Course(BaseModel):
 
     @field_validator("events", mode="after")
     @classmethod
-    def sort_events(cls, events: list[CourseEventType]) -> list[
-        CourseEventType]:
+    def sort_events(
+            cls,
+            events: list[CourseEventType]
+    ) -> list[CourseEventType]:
         return sorted(events, key=lambda e: (e.trigger_at, e.id))
