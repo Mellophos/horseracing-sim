@@ -295,7 +295,7 @@ def test_surface_change_rejects_invalid_length():
 
 
 def test_surface_change_rejects_invalid_surface():
-    with pytest.raises(ValidationError):
+    with pytest.raises(KeyError):
         SurfaceChange(
             trigger_at=100,
             length=100,
