@@ -1,0 +1,15 @@
+{
+  "id": "track_10006",
+  "name": "Tokyo",
+  "abbr": "TKY",
+  "desc": "Japan's premier racecourse. Home to prestigious events like the Japanese Derby and Japan Cup.",
+  "country": "Japan",
+  "jurisdiction": "JRA",
+  "surfaces": ["turf", "dirt"],
+  "track_types": ["flat", "jump"],
+  "courses": {
+    "turf": [{ "id": "turf_main", "name": "Main", "type": "flat", "homestraight_length": 525 }, { "id": "turf_jump", "name": "Jump", "type": "jump", "obstacles": 9 }],
+    "dirt": [{ "id": "dirt_main", "name": "Main", "type": "flat", "homestraight_length": 501 }]
+  },
+  "version": "trackmeta-0.1.0"
+}

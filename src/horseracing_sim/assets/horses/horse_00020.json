@@ -1,31 +1,31 @@
 {
-    "version": "horse-0.1.0",
-    "id": "horse_00020",
-    "name": "Seiun Sky",
-    "aptitudes": {
-        "surfaces": {
-            "turf": 7,
-            "dirt": 1
-        },
-        "distances": {
-            "sprint": 1,
-            "mile": 2,
-            "intermediate": 7,
-            "long": 7,
-            "extended": 7
-        },
-        "strategies": {
-            "front": 7,
-            "pace": 6,
-            "late": 4,
-            "end": 3
-        }
+  "version": "horse-0.1.0",
+  "id": "horse_00020",
+  "name": "Seiun Sky",
+  "aptitudes": {
+    "surfaces": {
+      "turf": 7,
+      "dirt": 1
     },
-    "stats": {
-        "speed": 120,
-        "stamina": 120,
-        "power": 108,
-        "guts": 101,
-        "wit": 101
+    "distances": {
+      "sprint": 1,
+      "mile": 2,
+      "intermediate": 7,
+      "long": 7,
+      "extended": 7
+    },
+    "strategies": {
+      "front": 7,
+      "pace": 6,
+      "late": 4,
+      "end": 3
     }
+  },
+  "stats": {
+    "speed": 120,
+    "stamina": 120,
+    "power": 108,
+    "guts": 101,
+    "wit": 101
+  }
 }

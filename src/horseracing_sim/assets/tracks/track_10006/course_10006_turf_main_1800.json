@@ -1,0 +1,9 @@
+{
+  "version": "course-0.1.0",
+  "id": "course_10006_turf_main_1800",
+  "name": "Tokyo",
+  "surface": 0,
+  "distance": 1800,
+  "width": 30.0,
+  "events": [{ "trigger_at": 160, "id": 1, "number": 2, "direction": -1, "length": 171 }, { "trigger_at": 321, "id": 0, "straight_id": 2, "type": 2, "is_start": true }, { "trigger_at": 519, "id": 2, "gradient": 1.75, "length": 80 }, { "trigger_at": 655, "id": 2, "gradient": -0.84, "length": 263 }, { "trigger_at": 765, "id": 0, "straight_id": 2, "type": 2, "is_start": false }, { "trigger_at": 765, "id": 1, "number": 3, "direction": -1, "length": 265 }, { "trigger_at": 918, "id": 2, "gradient": 0.1, "length": 411 }, { "trigger_at": 1030, "id": 1, "number": 4, "direction": -1, "length": 245 }, { "trigger_at": 1275, "id": 0, "straight_id": 1, "type": 1, "is_start": true }, { "trigger_at": 1329, "id": 2, "gradient": 1.19, "length": 176 }, { "trigger_at": 1800, "id": 0, "straight_id": 1, "type": 1, "is_start": false }]
+}

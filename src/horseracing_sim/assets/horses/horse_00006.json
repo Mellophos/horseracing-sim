@@ -1,31 +1,31 @@
 {
-    "version": "horse-0.1.0",
-    "id": "horse_00006",
-    "name": "Oguri Cap",
-    "aptitudes": {
-        "surfaces": {
-            "turf": 7,
-            "dirt": 6
-        },
-        "distances": {
-            "sprint": 6,
-            "mile": 7,
-            "intermediate": 7,
-            "long": 7,
-            "extended": 1
-        },
-        "strategies": {
-            "front": 2,
-            "pace": 7,
-            "late": 7,
-            "end": 4
-        }
+  "version": "horse-0.1.0",
+  "id": "horse_00006",
+  "name": "Oguri Cap",
+  "aptitudes": {
+    "surfaces": {
+      "turf": 7,
+      "dirt": 6
     },
-    "stats": {
-        "speed": 124,
-        "stamina": 81,
-        "power": 130,
-        "guts": 103,
-        "wit": 112
+    "distances": {
+      "sprint": 6,
+      "mile": 7,
+      "intermediate": 7,
+      "long": 7,
+      "extended": 1
+    },
+    "strategies": {
+      "front": 2,
+      "pace": 7,
+      "late": 7,
+      "end": 4
     }
+  },
+  "stats": {
+    "speed": 124,
+    "stamina": 81,
+    "power": 130,
+    "guts": 103,
+    "wit": 112
+  }
 }

@@ -1,31 +1,31 @@
 {
-    "version": "horse-0.1.0",
-    "id": "horse_00014",
-    "name": "El Condor Pasa",
-    "aptitudes": {
-        "surfaces": {
-            "turf": 7,
-            "dirt": 6
-        },
-        "distances": {
-            "sprint": 5,
-            "mile": 7,
-            "intermediate": 7,
-            "long": 7,
-            "extended": 1
-        },
-        "strategies": {
-            "front": 3,
-            "pace": 7,
-            "late": 7,
-            "end": 5
-        }
+  "version": "horse-0.1.0",
+  "id": "horse_00014",
+  "name": "El Condor Pasa",
+  "aptitudes": {
+    "surfaces": {
+      "turf": 7,
+      "dirt": 6
     },
-    "stats": {
-        "speed": 110,
-        "stamina": 98,
-        "power": 103,
-        "guts": 121,
-        "wit": 118
+    "distances": {
+      "sprint": 5,
+      "mile": 7,
+      "intermediate": 7,
+      "long": 7,
+      "extended": 1
+    },
+    "strategies": {
+      "front": 3,
+      "pace": 7,
+      "late": 7,
+      "end": 5
     }
+  },
+  "stats": {
+    "speed": 110,
+    "stamina": 98,
+    "power": 103,
+    "guts": 121,
+    "wit": 118
+  }
 }

@@ -1,0 +1,9 @@
+{
+  "version": "course-0.1.0",
+  "id": "course_10006_dirt_main_1300",
+  "name": "Tokyo",
+  "surface": 1,
+  "distance": 1300,
+  "width": 25.0,
+  "events": [{ "trigger_at": 0, "id": 0, "straight_id": 2, "type": 2, "is_start": true }, { "trigger_at": 92, "id": 2, "gradient": 0.66, "length": 118 }, { "trigger_at": 285, "id": 2, "gradient": -0.76, "length": 195 }, { "trigger_at": 354, "id": 0, "straight_id": 2, "type": 2, "is_start": false }, { "trigger_at": 354, "id": 1, "number": 3, "direction": -1, "length": 223 }, { "trigger_at": 577, "id": 1, "number": 4, "direction": -1, "length": 222 }, { "trigger_at": 799, "id": 0, "straight_id": 1, "type": 1, "is_start": true }, { "trigger_at": 799, "id": 2, "gradient": 0.83, "length": 302 }, { "trigger_at": 1300, "id": 0, "straight_id": 1, "type": 1, "is_start": false }]
+}
