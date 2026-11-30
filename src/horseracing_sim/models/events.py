@@ -1,8 +1,8 @@
 from typing import Literal, Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from horseracing_sim.constants import Surface
+from ..constants import Surface
 
 
 class CourseEvent(BaseModel):
@@ -94,12 +94,19 @@ class SurfaceChange(CourseEvent):
     change_to: Surface
     length: int = Field(ge=1)
 
+    @field_validator("change_to", mode="before")
+    @classmethod
+    def parse_surface(cls, value):
+        if isinstance(value, str):
+            return Surface[value.upper()]
+        return value
+
 
 class WidthChange(CourseEvent):
     """Represent a change in the Course's maximum width.
 
     This event might not affect much in a Race, avoid using it unless you
-    actually need it.
+    genuinely need it.
 
     Attributes:
         trigger_at: Distance in metres from the start of the course
