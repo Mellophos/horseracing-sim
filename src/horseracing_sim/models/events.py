@@ -1,6 +1,6 @@
 from typing import Literal, Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, RootModel
 
 from ..constants import Surface
 
@@ -18,6 +18,7 @@ class CourseEvent(BaseModel):
     """
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
+    id: int
     trigger_at: int = Field(ge=0)
 
 
@@ -29,13 +30,13 @@ class Straight(CourseEvent):
     Attributes:
         trigger_at: Distance in metres from the start of the course
             at which the event takes effect.
-        is_start: ``true`` if the event marks the beginning of a straight,
-            ``false`` if it marks the end.
         straight_id: Identifies the physical straight section. The same
             straight should ideally have the exact same ID.
         type: Optional, defaults to ``0`` (no specification).
             Identifies the type of straight: ``1`` for homestraight,
             ``2`` for backstraight, ``3`` for false straight.
+        is_start: ``true`` if the event marks the beginning of a straight,
+            ``false`` if it marks the end.
     """
     id: Literal[0] = 0
     straight_id: int = Field(ge=1)
@@ -99,6 +100,8 @@ class SurfaceChange(CourseEvent):
     def parse_surface(cls, value):
         if isinstance(value, str):
             return Surface[value.upper()]
+        if isinstance(value, int):
+            return Surface(value)
         return value
 
 
@@ -121,3 +124,11 @@ CourseEventType = Annotated[
     Straight | Corner | Slope | SurfaceChange | WidthChange,
     Field(discriminator="id")
 ]
+
+
+#
+# class CourseEvents(RootModel[list[CourseEventType]]):
+#     def sort(self):
+#         self.root.sort(
+#             key=lambda event: (event.trigger_at, event.id)
+#         )
