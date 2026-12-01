@@ -1,10 +1,22 @@
 from typing import Self, Any
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator, \
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
     field_validator
+)
 
 from .events import CourseEventType
-from ..constants import Surface, DistanceCat, TrackID
+from ..constants import (
+    Surface,
+    DistanceCat,
+    TrackID,
+    Weather,
+    Season,
+    GroundCond
+)
 
 
 class Course(BaseModel):
@@ -22,8 +34,8 @@ class Course(BaseModel):
     name: str = Field(min_length=1)
     surface: Surface
     distance: int = Field(ge=1000, le=5000)
-    width: float = Field(ge=1)
-    events: list[CourseEventType] = Field(default_factory=list)
+    width: float = Field(ge=1, default=22.5)
+    events: tuple[CourseEventType, ...] = Field(default_factory=tuple)
 
     def __init__(
             self,
@@ -57,7 +69,7 @@ class Course(BaseModel):
 
     @property
     def distance_cat(self) -> DistanceCat:
-        return DistanceCat.from_distance(self.distance)
+        return DistanceCat.from_dist(self.distance)
 
     @property
     def layout(self) -> str:
@@ -89,6 +101,19 @@ class Course(BaseModel):
     @classmethod
     def sort_events(
             cls,
-            events: list[CourseEventType]
-    ) -> list[CourseEventType]:
-        return sorted(events, key=lambda e: (e.trigger_at, e.id))
+            events: tuple[CourseEventType, ...]
+    ) -> tuple[CourseEventType, ...]:
+        return tuple(sorted(events, key= lambda event: (event.trigger_at, event.id)))
+
+
+class CourseState(BaseModel):
+    course: Course
+    distance: int
+
+    season: Season
+    weather: Weather
+    ground_cond: GroundCond
+
+    surface: Surface
+    width: float
+    gradient: float
