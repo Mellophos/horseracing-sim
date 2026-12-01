@@ -5,5 +5,5 @@
   "surface": 1,
   "distance": 1200,
   "width": 25.0,
-  "events": [{ "trigger_at": 0, "id": 0, "straight_id": 2, "type": 2, "is_start": true }, { "trigger_at": 185, "id": 2, "gradient": -0.76, "length": 195 }, { "trigger_at": 254, "id": 0, "straight_id": 2, "type": 2, "is_start": false }, { "trigger_at": 254, "id": 1, "number": 3, "direction": -1, "length": 223 }, { "trigger_at": 477, "id": 1, "number": 4, "direction": -1, "length": 222 }, { "trigger_at": 699, "id": 0, "straight_id": 1, "type": 1, "is_start": true }, { "trigger_at": 699, "id": 2, "gradient": 0.83, "length": 302 }, { "trigger_at": 1200, "id": 0, "straight_id": 1, "type": 1, "is_start": false }]
+  "events": [{ "id": 0, "trigger_at": 0, "straight_id": 2, "type": 2, "is_start": true }, { "id": 2, "trigger_at": 185, "gradient": -0.76, "length": 195 }, { "id": 0, "trigger_at": 254, "straight_id": 2, "type": 2, "is_start": false }, { "id": 1, "trigger_at": 254, "number": 3, "direction": -1, "length": 223 }, { "id": 1, "trigger_at": 477, "number": 4, "direction": -1, "length": 222 }, { "id": 0, "trigger_at": 699, "straight_id": 1, "type": 1, "is_start": true }, { "id": 2, "trigger_at": 699, "gradient": 0.83, "length": 302 }, { "id": 0, "trigger_at": 1200, "straight_id": 1, "type": 1, "is_start": false }]
 }
