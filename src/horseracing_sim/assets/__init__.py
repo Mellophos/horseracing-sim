@@ -1,7 +1,5 @@
-from . import horse_loader as horses
-from . import track_loader as tracks
+from . import horse
+from . import track
+from . import course
 
-__all__ = [
-    "horses",
-    "tracks"
-]
+__all__ = ["horse", "track", "course"]
