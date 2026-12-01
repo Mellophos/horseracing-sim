@@ -119,12 +119,16 @@ class Tokyo(Racetrack):
                     "name": "Main",
                     "type": "flat",
                     "homestraight_length": 525,
+                    "total_length": 2083,
+                    "direction": "left",
                 },
                 {
                     "id": "turf_jump",
                     "name": "Jump",
                     "type": "jump",
                     "obstacles": 9,
+                    "total_length": 1675,
+                    "direction": "left",
                 },
             ],
             "dirt": [
@@ -133,6 +137,8 @@ class Tokyo(Racetrack):
                     "name": "Main",
                     "type": "flat",
                     "homestraight_length": 501,
+                    "total_length": 1899,
+                    "direction": "left",
                 },
             ]
         },

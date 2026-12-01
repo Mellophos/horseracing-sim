@@ -8,8 +8,8 @@
   "surfaces": ["turf", "dirt"],
   "track_types": ["flat", "jump"],
   "courses": {
-    "turf": [{ "id": "turf_main", "name": "Main", "type": "flat", "homestraight_length": 525 }, { "id": "turf_jump", "name": "Jump", "type": "jump", "obstacles": 9 }],
-    "dirt": [{ "id": "dirt_main", "name": "Main", "type": "flat", "homestraight_length": 501 }]
+    "turf": [{ "id": "turf_main", "name": "Main", "type": "flat", "homestraight_length": 525, "total_length": 2083, "direction": "left" }, { "id": "turf_jump", "name": "Jump", "type": "jump", "obstacles": 9, "total_length": 1675, "direction": "left" }],
+    "dirt": [{ "id": "dirt_main", "name": "Main", "type": "flat", "homestraight_length": 501, "total_length": 1899, "direction": "left" }]
   },
   "version": "trackmeta-0.1.0"
 }
