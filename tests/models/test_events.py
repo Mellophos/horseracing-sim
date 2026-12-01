@@ -29,19 +29,19 @@ class EventContainer(BaseModel):
 # ---------------------------------------------------------------------------
 
 def test_course_event_valid():
-    event = CourseEvent(trigger_at=100)
+    event = CourseEvent(trigger_at=100, id=0)
     assert event.trigger_at == 100
 
 
 def test_course_event_trigger_at_zero():
-    event = CourseEvent(trigger_at=0)
+    event = CourseEvent(trigger_at=0, id=0)
     assert event.trigger_at == 0
 
 
 @pytest.mark.parametrize("trigger_at", [-1, -100])
 def test_course_event_rejects_negative_trigger_at(trigger_at):
     with pytest.raises(ValidationError):
-        CourseEvent(trigger_at=trigger_at)
+        CourseEvent(trigger_at=trigger_at, id=0)
 
 
 @pytest.mark.parametrize("trigger_at", ["100", 100.0, True])
@@ -56,7 +56,7 @@ def test_course_event_rejects_extra_fields():
 
 
 def test_course_event_is_frozen():
-    event = CourseEvent(trigger_at=100)
+    event = CourseEvent(trigger_at=100, id=0)
 
     with pytest.raises(ValidationError):
         event.trigger_at = 200

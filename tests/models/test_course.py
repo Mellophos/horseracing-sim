@@ -27,7 +27,7 @@ class TestCourseCreation:
         assert course.surface == Surface.TURF
         assert course.distance == 1600
         assert course.width == 20.0
-        assert course.events == []
+        assert course.events == ()
 
     def test_missing_required_field(self, valid_course_data):
         del valid_course_data["name"]
@@ -159,7 +159,7 @@ class TestCourseProperties:
     def test_distance_cat(self, valid_course_data):
         course = Course(**valid_course_data)
 
-        assert course.distance_cat == DistanceCat.from_distance(1600)
+        assert course.distance_cat == DistanceCat.from_dist(1600)
 
     def test_distance_cat_uses_current_distance(self, valid_course_data):
         valid_course_data["distance"] = 3000
@@ -167,7 +167,7 @@ class TestCourseProperties:
 
         course = Course(**valid_course_data)
 
-        assert course.distance_cat == DistanceCat.from_distance(3000)
+        assert course.distance_cat == DistanceCat.from_dist(3000)
 
     @pytest.mark.parametrize(
         ("layout", "expected"),
@@ -192,7 +192,7 @@ class TestCourseEvents:
     def test_events_default_to_empty_list(self, valid_course_data):
         course = Course(**valid_course_data)
 
-        assert course.events == []
+        assert course.events == ()
 
     def test_events_are_sorted_by_trigger_at(self, valid_course_data):
         events = [
@@ -263,7 +263,7 @@ class TestCourseSerialization:
 
         data = course.model_dump()
 
-        assert data["events"] == []
+        assert data["events"] == ()
 
     def test_serialization_preserves_course_data(self, valid_course_data):
         course = Course(**valid_course_data)
