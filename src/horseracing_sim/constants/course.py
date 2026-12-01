@@ -15,7 +15,7 @@ class DistanceCat(Enum):
         self.max_dist = max_dist
 
     @classmethod
-    def from_distance(cls, distance: int) -> 'DistanceCat':
+    def from_dist(cls, distance: int) -> "DistanceCat":
         for category in cls:
             if category.min_dist <= distance <= category.max_dist:
                 return category
