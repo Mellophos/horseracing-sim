@@ -1,8 +1,23 @@
-from typing import Any
+import random
+from dataclasses import dataclass
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ..constants import Surface, Grade, DistanceCat, Strategy
+from ..constants import (
+    Surface,
+    Grade,
+    DistanceCat,
+    Strategy,
+    Mood,
+    GroundCond,
+    StrategySelectionMode
+)
+from ..modifiers import MOOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
+from ..utils import clamp, soft_cap
+
+
+def stat_clamp(stat: float) -> float:
+    return clamp(stat, 1, 2500)
 
 
 class Horse(BaseModel):
@@ -10,9 +25,7 @@ class Horse(BaseModel):
         extra="forbid",
         frozen=True,
         strict=True,
-        serialize_by_alias=True,
         validate_by_name=True,
-        validate_by_alias=True,
     )
 
     version: str = Field(pattern=r"^horse-[0-9]+\.[0-9]+\.[0-9]+$")
@@ -41,9 +54,11 @@ class Aptitudes(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def convert_string_keys_to_enum_values(cls, data: Any) -> Any:
+    def convert_string_keys_to_enum_values(cls, data):
         if not isinstance(data, dict):
             return data
+
+        data = dict(data)
 
         enum_mappings = {
             "surfaces": Surface,
@@ -63,3 +78,95 @@ class Aptitudes(BaseModel):
 
                 data[field_name] = converted_dict
         return data
+
+
+@dataclass
+class Entry:
+    horse: Horse
+    chosen_strat: Strategy | StrategySelectionMode
+    mood: Mood | None = None
+
+
+@dataclass
+class RaceEntry:
+    horse: Horse
+    chosen_strat: Strategy
+    mood: Mood
+    dist_aptitude: Grade
+    surf_aptitude: Grade
+    strat_aptitude: Grade
+    base_stats: Stats
+    final_stats: Stats
+    rng: random.Random
+
+    @classmethod
+    def from_entry(
+            cls,
+            entry: Entry,
+            distance_cat: DistanceCat,
+            surface: Surface,
+            ground_condition: GroundCond,
+            *,
+            seed: int | None = None,
+    ) -> RaceEntry:
+        rng = random.Random(seed)
+
+        horse = entry.horse
+
+        if isinstance(entry.chosen_strat, Strategy):
+            chosen_strat = entry.chosen_strat
+        else:
+            chosen_strat = Strategy.choose(
+                entry.chosen_strat,
+                horse.aptitudes.strategies,
+                seed=seed
+            )
+
+        if entry.mood is not None:
+            mood = entry.mood
+        else:
+            mood = rng.choice(list(Mood))
+
+        dist_aptitude = horse.aptitudes.distances[distance_cat]
+        surf_aptitude = horse.aptitudes.surfaces[surface]
+        strat_aptitude = horse.aptitudes.strategies[chosen_strat]
+
+        mood_coef = MOOD[mood]
+
+        raw_stats = {
+            k: stat_clamp(soft_cap(v, 1200, 0.5))
+            for k, v in horse.stats.model_dump().items()
+        }
+
+        base_stats = Stats(
+            **{
+                k: stat_clamp(v * mood_coef)
+                for k, v in raw_stats.items()
+            }
+        )
+
+        final_stats = Stats(
+            speed=stat_clamp(
+                base_stats.speed + SURFACE_SPEED[surface][ground_condition]
+            ),
+            stamina=stat_clamp(base_stats.stamina),
+            power=stat_clamp(
+                base_stats.power + SURFACE_POWER[surface][ground_condition]
+            ),
+            guts=stat_clamp(base_stats.guts),
+            wit=stat_clamp(
+                base_stats.wit + GRADE_WIT[strat_aptitude]
+            )
+        )
+
+        return cls(
+            horse=horse,
+            chosen_strat=chosen_strat,
+            mood=mood,
+            dist_aptitude=dist_aptitude,
+            surf_aptitude=surf_aptitude,
+            strat_aptitude=strat_aptitude,
+            base_stats=base_stats,
+            final_stats=final_stats,
+            rng=rng,
+        )
