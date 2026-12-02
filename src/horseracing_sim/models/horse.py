@@ -1,7 +1,13 @@
 import random
 from dataclasses import dataclass
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    model_validator,
+    field_validator
+)
 
 from ..constants import (
     Surface,
@@ -13,11 +19,23 @@ from ..constants import (
     StrategySelectionMode
 )
 from ..modifiers import MOOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
-from ..utils import clamp, soft_cap
+from ..utils import clamp, soft_cap, random_seed
 
 
 def stat_clamp(stat: float) -> float:
     return clamp(stat, 1, 2500)
+
+
+def derive_grade(
+        primary: Grade,
+        secondary: Grade,
+        primary_weight: float = 0.6
+) -> Grade:
+    value = (
+            primary.value * primary_weight
+            + secondary.value * (1 - primary_weight)
+    )
+    return Grade(round(value))
 
 
 class Horse(BaseModel):
@@ -79,6 +97,30 @@ class Aptitudes(BaseModel):
                 data[field_name] = converted_dict
         return data
 
+    @field_validator("surfaces", mode="after")
+    @classmethod
+    def derive_artificial_surface_aptitude(cls, data):
+        if Surface.ARTIFICIAL not in data.keys():
+            turf = data.get(Surface.TURF)
+            dirt = data.get(Surface.DIRT)
+
+            if turf is not None and dirt is not None:
+                data[Surface.ARTIFICIAL] = derive_grade(turf, dirt)
+
+        return data
+
+    @field_validator("strategies", mode="after")
+    @classmethod
+    def derive_runaway_strategy_aptitude(cls, data):
+        if Strategy.RUNAWAY not in data.keys():
+            front = data.get(Strategy.FRONT)
+            pace = data.get(Strategy.PACE)
+
+            if front is not None and pace is not None:
+                data[Strategy.RUNAWAY] = derive_grade(front, pace)
+
+        return data
+
 
 @dataclass
 class Entry:
@@ -92,12 +134,16 @@ class RaceEntry:
     horse: Horse
     chosen_strat: Strategy
     mood: Mood
+
     dist_aptitude: Grade
     surf_aptitude: Grade
     strat_aptitude: Grade
+
     base_stats: Stats
     final_stats: Stats
-    rng: random.Random
+
+    seed: int
+    _rng: random.Random
 
     @classmethod
     def from_entry(
@@ -109,6 +155,8 @@ class RaceEntry:
             *,
             seed: int | None = None,
     ) -> RaceEntry:
+        if seed is None:
+            seed = random_seed()
         rng = random.Random(seed)
 
         horse = entry.horse
@@ -168,5 +216,6 @@ class RaceEntry:
             strat_aptitude=strat_aptitude,
             base_stats=base_stats,
             final_stats=final_stats,
-            rng=rng,
+            _rng=rng,
+            seed=seed,
         )
