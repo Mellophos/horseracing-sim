@@ -30,7 +30,12 @@ SURFACE_POWER = ModifierTable(
             GroundCond.SOFT: -100,
             GroundCond.HEAVY: -100
         },
-        Surface.ARTIFICIAL: {}
+        Surface.ARTIFICIAL: {
+            GroundCond.FIRM: -5,
+            GroundCond.GOOD: 0,
+            GroundCond.SOFT: -5,
+            GroundCond.HEAVY: -10,
+        }
     },
     expected_keys=frozenset(Surface),
 )
@@ -51,7 +56,12 @@ SURFACE_SPEED = ModifierTable(
             GroundCond.SOFT: 0,
             GroundCond.HEAVY: -50
         },
-        Surface.ARTIFICIAL: {}
+        Surface.ARTIFICIAL: {
+            GroundCond.FIRM: -10,
+            GroundCond.GOOD: -10,
+            GroundCond.SOFT: -10,
+            GroundCond.HEAVY: -10
+        }
     },
     expected_keys=frozenset(Surface),
 )
