@@ -29,7 +29,7 @@ class Strategy(Enum):
     @classmethod
     def choose(
             cls,
-            mode: SelectionMode,
+            mode: StrategySelectionMode,
             strategy_aptitudes: dict["Strategy", Grade],
             *,
             seed: int | None = None
