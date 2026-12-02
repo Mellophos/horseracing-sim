@@ -1,5 +1,3 @@
-from typing import Self, Any
-
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -42,7 +40,7 @@ class Course(BaseModel):
             /,
             *,
             layout: str = "main",
-            **data: Any):
+            **data):
         if "version" not in data:
             data["version"] = "course-0.1.0"
 
@@ -56,11 +54,12 @@ class Course(BaseModel):
             distance = data.get("distance")
 
             if surface is not None and distance is not None:
-                surface = (
-                    surface.name.lower()
-                    if isinstance(surface, Surface)
-                    else str(surface).lower()
-                )
+                if isinstance(surface, Surface):
+                    surface = surface.name.lower()
+                elif isinstance(surface, str):
+                    surface = surface.lower()
+                else:
+                    surface = Surface(surface).name.lower()
 
             data["id"] = (
                 f"course_{track_id}_{surface}_{layout.lower()}_{distance}"
@@ -80,7 +79,7 @@ class Course(BaseModel):
         return f"track_{self.id.split('_')[1]}"
 
     @model_validator(mode="after")
-    def validate_id_consistency(self) -> Self:
+    def validate_id_consistency(self):
         _, _, id_surface, _, id_distance = self.id.split("_")
 
         if id_surface.upper() != self.surface.name:
@@ -103,16 +102,17 @@ class Course(BaseModel):
             cls,
             events: tuple[CourseEventType, ...]
     ) -> tuple[CourseEventType, ...]:
-        return tuple(sorted(events, key= lambda event: (event.trigger_at, event.id)))
+        return tuple(
+            sorted(events, key=lambda event: (event.trigger_at, event.id)))
 
 
 class CourseState(BaseModel):
     course: Course
-    distance: int
+    distance: int = Field(ge=1000, le=5000)
 
     season: Season
     weather: Weather
-    ground_cond: GroundCond
+    ground_condition: GroundCond
 
     surface: Surface
     width: float
