@@ -1,14 +1,14 @@
 import json
-import re
 from importlib import resources
 
 __all__ = ["get", "list_all"]
 
+from horseracing_sim.constants import ValidatedHorseID, validate_horse_id
+
 HORSES_PACKAGE = "horseracing_sim.assets.horses"
-pattern = re.compile(r"^horse_[0-9]{5}$")
 
 
-def get(horse_id: str | int) -> dict:
+def get(horse_id: ValidatedHorseID | str | int) -> dict:
     """Get a Horse from assets with given Horse ID."""
     horse_id = _normalise_horse_id(horse_id)
     filename = f"{horse_id}.json"
@@ -36,8 +36,7 @@ def list_all() -> dict:
 
 def _normalise_horse_id(horse_id: str | int) -> str:
     if isinstance(horse_id, int):
-        horse_id = f"horse_{horse_id}"
+        horse_id = f"horse_{horse_id:05d}"
 
-    if not pattern.fullmatch(horse_id):
-        raise ValueError(f"Invalid Horse ID: {horse_id!r}")
+    validate_horse_id(horse_id)
     return horse_id

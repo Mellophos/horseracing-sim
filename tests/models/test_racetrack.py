@@ -168,7 +168,7 @@ class TestRacetrackInitialization:
 
 
 # ------------------------------------------------------------------
-# get_track
+# get_layout
 # ------------------------------------------------------------------
 
 
@@ -180,7 +180,7 @@ class TestGetTrack:
             surface,
             track_config,
     ):
-        result = racetrack_class.get_track(
+        result = racetrack_class.get_layout(
             surface,
             1000,
             "loop",
@@ -194,7 +194,7 @@ class TestGetTrack:
             surface,
             track_config,
     ):
-        result = racetrack_class.get_track(
+        result = racetrack_class.get_layout(
             surface,
             2000,
             "linear",
@@ -216,7 +216,7 @@ class TestGetTrack:
                 KeyError,
                 match="No tracks configured",
         ):
-            cls.get_track(surface, 1000, "loop")
+            cls.get_layout(surface, 1000, "loop")
 
     def test_error_lists_available_surfaces(self, surface):
         cls = type(
@@ -233,7 +233,7 @@ class TestGetTrack:
         available_surface = next(iter(Surface))
 
         with pytest.raises(KeyError) as exc_info:
-            cls.get_track(
+            cls.get_layout(
                 type("MissingSurface", (), {"name": "MISSING"})(),
                 1000,
                 "loop",
@@ -248,7 +248,7 @@ class TestGetTrack:
             surface,
     ):
         with pytest.raises(KeyError) as exc_info:
-            racetrack_class.get_track(
+            racetrack_class.get_layout(
                 surface,
                 1000,
                 "linear",
@@ -263,7 +263,7 @@ class TestGetTrack:
             surface,
     ):
         with pytest.raises(KeyError) as exc_info:
-            racetrack_class.get_track(
+            racetrack_class.get_layout(
                 surface,
                 3000,
                 "loop",

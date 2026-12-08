@@ -10,11 +10,13 @@ from .events import CourseEventType
 from ..constants import (
     Surface,
     DistanceCat,
-    TrackID,
+    BuiltinTrackID,
     Weather,
     Season,
-    GroundCond
+    GroundCond,
+    ValidatedTrackID
 )
+from ..constants import ValidatedCourseID
 
 
 class Course(BaseModel):
@@ -25,9 +27,7 @@ class Course(BaseModel):
     )
 
     version: str = Field(pattern=r"^course-[0-9]+\.[0-9]+\.[0-9]+$")
-    id: str = Field(
-        pattern=r"^course_[0-9]{5}_(?:turf|dirt|artificial)_[a-z]+_[0-9]{4}$"
-    )
+    id: ValidatedCourseID
 
     name: str = Field(min_length=1)
     surface: Surface
@@ -46,7 +46,7 @@ class Course(BaseModel):
 
         if "id" not in data:
             try:
-                track_id = TrackID[data["name"].upper()].value
+                track_id = BuiltinTrackID[data["name"].upper()].value
             except KeyError:
                 track_id = "00000"
 
@@ -75,8 +75,8 @@ class Course(BaseModel):
         return self.id.split("_")[3]
 
     @property
-    def track_id(self) -> str:
-        return f"track_{self.id.split('_')[1]}"
+    def track_id(self) -> ValidatedTrackID:
+        return ValidatedTrackID(f"track_{self.id.split('_')[1]}")
 
     @model_validator(mode="after")
     def validate_id_consistency(self):

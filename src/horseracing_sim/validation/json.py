@@ -37,6 +37,9 @@ def load_schema(identifier: str) -> dict:
 
 
 def validate_json(data: dict) -> None:
+    if not isinstance(data, dict):
+        raise ValueError(f"Invalid json: {data!r}")
+
     identifier = data.get("version")
     if not isinstance(identifier, str):
         raise ValueError("Missing or invalid schema")

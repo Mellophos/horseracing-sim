@@ -1,11 +1,11 @@
 import json
-import re
 from importlib import resources
 
 __all__ = ["get", "list_all"]
 
+from horseracing_sim.constants import validate_track_id
+
 TRACKS_PACKAGE = "horseracing_sim.assets.tracks"
-pattern = re.compile(r"^track_[0-9]{5}$")
 
 
 def get(track_id: str | int) -> dict:
@@ -41,6 +41,5 @@ def _normalise_track_id(track_id: str | int) -> str:
     if isinstance(track_id, int):
         return f"track_{track_id:05d}"
 
-    if not pattern.fullmatch(track_id):
-        raise ValueError(f"Invalid Track ID: {track_id!r}")
+    validate_track_id(track_id)
     return track_id

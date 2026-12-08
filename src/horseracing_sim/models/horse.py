@@ -6,7 +6,7 @@ from pydantic import (
     ConfigDict,
     Field,
     model_validator,
-    field_validator
+    field_validator, field_serializer
 )
 
 from ..constants import (
@@ -18,6 +18,7 @@ from ..constants import (
     GroundCond,
     StrategySelectionMode
 )
+from ..constants import ValidatedHorseID
 from ..modifiers import MOOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
 from ..utils import clamp, soft_cap, random_seed
 
@@ -29,11 +30,14 @@ def stat_clamp(stat: float) -> float:
 def derive_grade(
         primary: Grade,
         secondary: Grade,
-        primary_weight: float = 0.6
+        primary_weight: float = 0.6,
+        secondary_weight: float = 0
 ) -> Grade:
+    if secondary_weight == 0:
+        secondary_weight = 1 - primary_weight
     value = (
             primary.value * primary_weight
-            + secondary.value * (1 - primary_weight)
+            + secondary.value * secondary_weight
     )
     return Grade(round(value))
 
@@ -47,7 +51,7 @@ class Horse(BaseModel):
     )
 
     version: str = Field(pattern=r"^horse-[0-9]+\.[0-9]+\.[0-9]+$")
-    id: str = Field(pattern=r"^horse_[0-9]{5}$")
+    id: ValidatedHorseID
     name: str = Field(min_length=2, max_length=18)
     stats: Stats
     aptitudes: Aptitudes
@@ -117,9 +121,30 @@ class Aptitudes(BaseModel):
             pace = data.get(Strategy.PACE)
 
             if front is not None and pace is not None:
-                data[Strategy.RUNAWAY] = derive_grade(front, pace)
+                data[Strategy.RUNAWAY] = derive_grade(front, pace, 0.6)
 
         return data
+
+    @field_serializer("surfaces")
+    def serialize_surface_aptitude(self, surfaces: dict[Surface, Grade]):
+        return {
+            surface.name.lower(): grade.value
+            for surface, grade in surfaces.items()
+        }
+
+    @field_serializer("distances")
+    def serialize_distance_aptitude(self, distances: dict[DistanceCat, Grade]):
+        return {
+            dist.name.lower(): grade.value
+            for dist, grade in distances.items()
+        }
+
+    @field_serializer("strategies")
+    def serialize_strategy_aptitude(self, strategies: dict[Strategy, Grade]):
+        return {
+            strat.name.lower(): grade.value
+            for strat, grade in strategies.items()
+        }
 
 
 @dataclass
@@ -135,15 +160,16 @@ class RaceEntry:
     chosen_strat: Strategy
     mood: Mood
 
-    dist_aptitude: Grade
-    surf_aptitude: Grade
-    strat_aptitude: Grade
+    distance_apt: Grade
+    surface_apt: Grade
+    strategy_apt: Grade
 
     base_stats: Stats
     final_stats: Stats
 
     seed: int
-    _rng: random.Random
+
+    scratched: bool = False
 
     @classmethod
     def from_entry(
@@ -153,6 +179,7 @@ class RaceEntry:
             surface: Surface,
             ground_condition: GroundCond,
             *,
+            scratched: bool = False,
             seed: int | None = None,
     ) -> RaceEntry:
         if seed is None:
@@ -211,11 +238,11 @@ class RaceEntry:
             horse=horse,
             chosen_strat=chosen_strat,
             mood=mood,
-            dist_aptitude=dist_aptitude,
-            surf_aptitude=surf_aptitude,
-            strat_aptitude=strat_aptitude,
+            distance_apt=dist_aptitude,
+            surface_apt=surf_aptitude,
+            strategy_apt=strat_aptitude,
             base_stats=base_stats,
             final_stats=final_stats,
-            _rng=rng,
+            scratched=scratched,
             seed=seed,
         )

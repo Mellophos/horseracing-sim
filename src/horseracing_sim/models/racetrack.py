@@ -25,7 +25,7 @@ class Racetrack:
     METADATA: ClassVar[dict[str, Any]] = {}
 
     @classmethod
-    def get_track(
+    def get_layout(
             cls,
             surface: Surface,
             distance: int,
@@ -84,7 +84,7 @@ class Racetrack:
         if builder is not None:
             if not callable(builder):
                 raise TypeError(f"{builder!r} must be callable.")
-            return builder
+            return builder  # type: ignore
         return None
 
     @classmethod
@@ -95,7 +95,7 @@ class Racetrack:
             distance: int
     ) -> Course:
         surface = _parse_surface(surface)
-        config = cls.get_track(surface, distance, layout)
+        config = cls.get_layout(surface, distance, layout)
         track = config.track
         event_builder = EventBuilder(
             track.events_until(distance, config.chute)

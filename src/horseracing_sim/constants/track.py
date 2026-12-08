@@ -2,7 +2,7 @@ from enum import IntEnum, unique
 
 
 @unique
-class TrackID(IntEnum):
+class BuiltinTrackID(IntEnum):
     # Japan
     #   100xx JRA
     SAPPORO = 10001

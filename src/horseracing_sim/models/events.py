@@ -1,6 +1,6 @@
 from typing import Literal, Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, RootModel
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from ..constants import Surface
 
