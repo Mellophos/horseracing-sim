@@ -18,7 +18,6 @@ class CourseEvent(BaseModel):
     """
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    id: int
     trigger_at: int = Field(ge=0)
 
 
