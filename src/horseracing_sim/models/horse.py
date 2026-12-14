@@ -6,7 +6,8 @@ from pydantic import (
     ConfigDict,
     Field,
     model_validator,
-    field_validator, field_serializer
+    field_validator,
+    field_serializer,
 )
 
 from ..constants import (
@@ -16,7 +17,7 @@ from ..constants import (
     Strategy,
     Mood,
     GroundCond,
-    StrategySelectionMode
+    StrategySelectionMode,
 )
 from ..constants import ValidatedHorseID
 from ..modifiers import MOOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
@@ -31,7 +32,7 @@ def derive_grade(
         primary: Grade,
         secondary: Grade,
         primary_weight: float = 0.6,
-        secondary_weight: float = 0
+        secondary_weight: float = 0,
 ) -> Grade:
     if secondary_weight == 0:
         secondary_weight = 1 - primary_weight
@@ -40,21 +41,6 @@ def derive_grade(
             + secondary.value * secondary_weight
     )
     return Grade(round(value))
-
-
-class Horse(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-        frozen=True,
-        strict=True,
-        validate_by_name=True,
-    )
-
-    version: str = Field(pattern=r"^horse-[0-9]+\.[0-9]+\.[0-9]+$")
-    id: ValidatedHorseID
-    name: str = Field(min_length=2, max_length=18)
-    stats: Stats
-    aptitudes: Aptitudes
 
 
 class Stats(BaseModel):
@@ -147,6 +133,20 @@ class Aptitudes(BaseModel):
         }
 
 
+class Horse(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+        frozen=True,
+        strict=True,
+    )
+
+    version: str = Field(pattern=r"^horse-[0-9]+\.[0-9]+\.[0-9]+$")
+    id: ValidatedHorseID
+    name: str = Field(min_length=2, max_length=18)
+    stats: Stats
+    aptitudes: Aptitudes
+
+
 @dataclass
 class Entry:
     horse: Horse
@@ -194,7 +194,7 @@ class RaceEntry:
             chosen_strat = Strategy.choose(
                 entry.chosen_strat,
                 horse.aptitudes.strategies,
-                seed=seed
+                seed=seed,
             )
 
         if entry.mood is not None:
@@ -217,21 +217,21 @@ class RaceEntry:
             **{
                 k: stat_clamp(v * mood_coef)
                 for k, v in raw_stats.items()
-            }
+            },
         )
 
         final_stats = Stats(
             speed=stat_clamp(
-                base_stats.speed + SURFACE_SPEED[surface][ground_condition]
+                base_stats.speed + SURFACE_SPEED[surface][ground_condition],
             ),
             stamina=stat_clamp(base_stats.stamina),
             power=stat_clamp(
-                base_stats.power + SURFACE_POWER[surface][ground_condition]
+                base_stats.power + SURFACE_POWER[surface][ground_condition],
             ),
             guts=stat_clamp(base_stats.guts),
             wit=stat_clamp(
-                base_stats.wit + GRADE_WIT[strat_aptitude]
-            )
+                base_stats.wit + GRADE_WIT[strat_aptitude],
+            ),
         )
 
         return cls(

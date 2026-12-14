@@ -6,14 +6,11 @@ from pydantic import (
     field_validator
 )
 
-from .events import CourseEventType
+from .events import CourseEventType, Straight, Corner
 from ..constants import (
     Surface,
     DistanceCat,
     BuiltinTrackID,
-    Weather,
-    Season,
-    GroundCond,
     ValidatedTrackID
 )
 from ..constants import ValidatedCourseID
@@ -107,13 +104,7 @@ class Course(BaseModel):
 
 
 class CourseState(BaseModel):
-    course: Course
-    distance: int = Field(ge=1000, le=5000)
-
-    season: Season
-    weather: Weather
-    ground_condition: GroundCond
-
     surface: Surface
     width: float
     gradient: float
+    section: Straight | Corner | None = None
