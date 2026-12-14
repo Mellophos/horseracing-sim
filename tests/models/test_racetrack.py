@@ -5,8 +5,8 @@ from horseracing_sim.models.track_layout import TrackLayout, Chute
 from horseracing_sim.models.racetrack import (
     Racetrack,
     TrackConfig,
-    _normalise_dist_configs,
-    _validate_dist_configs,
+    _normalise_course_configs,
+    _validate_course_configs,
     _parse_surface,
 )
 
@@ -706,7 +706,7 @@ class TestGetCourse:
 class TestMakeTrackConfig:
 
     def test_creates_configuration_for_single_distance(self, track):
-        result = Racetrack.make_track_config(
+        result = Racetrack.layout_config(
             track,
             "loop",
             [1000],
@@ -717,7 +717,7 @@ class TestMakeTrackConfig:
         assert result[(1000, "loop")].chute is None
 
     def test_creates_configuration_for_multiple_distances(self, track):
-        result = Racetrack.make_track_config(
+        result = Racetrack.layout_config(
             track,
             "loop",
             [1000, 2000, 3000],
@@ -730,7 +730,7 @@ class TestMakeTrackConfig:
         }
 
     def test_supports_chute(self, track, chute):
-        result = Racetrack.make_track_config(
+        result = Racetrack.layout_config(
             track,
             "linear",
             [1000, 2000],
@@ -743,7 +743,7 @@ class TestMakeTrackConfig:
     def test_supports_generator_distances(self, track):
         distances = (distance for distance in [1000, 2000])
 
-        result = Racetrack.make_track_config(
+        result = Racetrack.layout_config(
             track,
             "loop",
             distances,
@@ -756,7 +756,7 @@ class TestMakeTrackConfig:
                 ValueError,
                 match="At least one distance",
         ):
-            Racetrack.make_track_config(
+            Racetrack.layout_config(
                 track,
                 "loop",
                 [],
@@ -768,7 +768,7 @@ class TestMakeTrackConfig:
                 TypeError,
                 match="iterable of integers",
         ):
-            Racetrack.make_track_config(
+            Racetrack.layout_config(
                 track,
                 "loop",
                 distances,
@@ -783,7 +783,7 @@ class TestMakeTrackConfig:
                 ValueError,
                 match=r"range \[1000, 5000\]",
         ):
-            Racetrack.make_track_config(
+            Racetrack.layout_config(
                 track,
                 "loop",
                 [distance],
@@ -798,7 +798,7 @@ class TestMakeTrackConfig:
                 ValueError,
                 match=r"range \[1000, 5000\]",
         ):
-            Racetrack.make_track_config(
+            Racetrack.layout_config(
                 track,
                 "loop",
                 [distance],
@@ -809,14 +809,14 @@ class TestMakeTrackConfig:
                 ValueError,
                 match="Duplicate distances",
         ):
-            Racetrack.make_track_config(
+            Racetrack.layout_config(
                 track,
                 "loop",
                 [1000, 2000, 1000],
             )
 
     def test_accepts_minimum_distance(self, track):
-        result = Racetrack.make_track_config(
+        result = Racetrack.layout_config(
             track,
             "loop",
             [1000],
@@ -825,7 +825,7 @@ class TestMakeTrackConfig:
         assert (1000, "loop") in result
 
     def test_accepts_maximum_distance(self, track):
-        result = Racetrack.make_track_config(
+        result = Racetrack.layout_config(
             track,
             "loop",
             [5000],
@@ -842,7 +842,7 @@ class TestMakeTrackConfig:
 class TestNormaliseDistConfigs:
 
     def test_preserves_surface_enum_keys(self, surface, track_config):
-        result = _normalise_dist_configs({
+        result = _normalise_course_configs({
             surface: {
                 (1000, "loop"): track_config,
             },
@@ -851,7 +851,7 @@ class TestNormaliseDistConfigs:
         assert surface in result
 
     def test_converts_string_surface_keys(self, surface, track_config):
-        result = _normalise_dist_configs({
+        result = _normalise_course_configs({
             surface.name.lower(): {
                 (1000, "loop"): track_config,
             },
@@ -865,7 +865,7 @@ class TestNormaliseDistConfigs:
             (1000, "loop"): track_config,
         }
 
-        result = _normalise_dist_configs({
+        result = _normalise_course_configs({
             surface: original,
         })
 
@@ -881,7 +881,7 @@ class TestNormaliseDistConfigs:
                 ValueError,
                 match="Duplicate configuration",
         ):
-            _normalise_dist_configs({
+            _normalise_course_configs({
                 surface: {},
                 surface.name.lower(): {
                     (1000, "loop"): track_config,
@@ -893,7 +893,7 @@ class TestNormaliseDistConfigs:
                 ValueError,
                 match="Invalid surface",
         ):
-            _normalise_dist_configs({
+            _normalise_course_configs({
                 "invalid_surface": {},
             })
 
@@ -913,21 +913,21 @@ class TestValidateDistConfigs:
             },
         }
 
-        _validate_dist_configs(config)
+        _validate_course_configs(config)
 
     def test_rejects_non_dictionary_configuration(self):
         with pytest.raises(
                 TypeError,
                 match="DIST_CONFIGS must be a dictionary",
         ):
-            _validate_dist_configs([])
+            _validate_course_configs([])
 
     def test_rejects_invalid_surface_key(self, track_config):
         with pytest.raises(
                 TypeError,
                 match="Invalid surface key",
         ):
-            _validate_dist_configs({
+            _validate_course_configs({
                 "turf": {
                     (1000, "loop"): track_config,
                 },
@@ -938,7 +938,7 @@ class TestValidateDistConfigs:
                 TypeError,
                 match="must be a dictionary",
         ):
-            _validate_dist_configs({
+            _validate_course_configs({
                 surface: [],
             })
 
@@ -961,7 +961,7 @@ class TestValidateDistConfigs:
                 TypeError,
                 match="Invalid track configuration key",
         ):
-            _validate_dist_configs({
+            _validate_course_configs({
                 surface: {
                     invalid_key: track_config,
                 },
@@ -969,7 +969,7 @@ class TestValidateDistConfigs:
 
     def test_rejects_unhashable_configuration_key(self, surface):
         with pytest.raises(TypeError):
-            _validate_dist_configs({
+            _validate_course_configs({
                 surface: {
                     []: None,
                 },
@@ -989,7 +989,7 @@ class TestValidateDistConfigs:
                 ValueError,
                 match="Invalid distance",
         ):
-            _validate_dist_configs({
+            _validate_course_configs({
                 surface: {
                     (distance, "loop"): track_config,
                 },
@@ -1009,7 +1009,7 @@ class TestValidateDistConfigs:
                 ValueError,
                 match="Invalid distance",
         ):
-            _validate_dist_configs({
+            _validate_course_configs({
                 surface: {
                     (distance, "loop"): track_config,
                 },
@@ -1024,7 +1024,7 @@ class TestValidateDistConfigs:
                 TypeError,
                 match="Expected a string",
         ):
-            _validate_dist_configs({
+            _validate_course_configs({
                 surface: {
                     (1000, 123): track_config,
                 },
@@ -1053,7 +1053,7 @@ class TestValidateDistConfigs:
                 TypeError,
                 match="Expected TrackConfig",
         ):
-            _validate_dist_configs({
+            _validate_course_configs({
                 surface: {
                     (1000, "loop"): invalid_config,
                 },

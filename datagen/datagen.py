@@ -152,16 +152,16 @@ class RacetrackProvider(BaseJsonProvider):
                 "")
 
         for surface in Surface:
-            if surface not in racetrack.DIST_CONFIGS.keys():
+            if surface not in racetrack.COURSE_CONFIGS.keys():
                 continue
 
             configs = (
-                config for config in racetrack.DIST_CONFIGS[surface].keys()
+                config for config in racetrack.COURSE_CONFIGS[surface].keys()
             )
             for config in configs:
                 distance, layout = config
                 try:
-                    course = racetrack.get_course(surface, layout, distance)
+                    course = racetrack.get_course(surface, distance, layout)
                 except (ValueError, KeyError, TypeError, IndexError):
                     print(
                         f"E   Error found for:"

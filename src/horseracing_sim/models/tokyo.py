@@ -1,7 +1,8 @@
 from .event_builder import EventBuilder
 from .events import Straight, Slope, Corner, SurfaceChange
-from .racetrack import Racetrack
+from .racetrack import Racetrack, eventbuilder
 from .track_layout import TrackLayout, Chute
+from ..constants import Surface
 
 
 class Tokyo(Racetrack):
@@ -51,20 +52,6 @@ class Tokyo(Racetrack):
         ]
     )
 
-    niigata_straight = TrackLayout(
-        type="linear",
-        length=1000,
-        width=25,
-        events=[
-            Straight(trigger_at=0, type=1, straight_id=1, is_start=False),
-            Slope(trigger_at=460, gradient=-0.71, length=134),
-            Slope(trigger_at=561, gradient=0.6, length=101),
-            Slope(trigger_at=760, gradient=-1.0, length=199),
-            Slope(trigger_at=1000, gradient=0.8, length=240),
-            Straight(trigger_at=1000, type=1, straight_id=1, is_start=True)
-        ]
-    )
-
     t2000_chute = Chute(
         from_dist=1479,
         length=521,
@@ -75,30 +62,24 @@ class Tokyo(Racetrack):
         ]
     )
 
-    DIST_CONFIGS = {
-        "turf": Racetrack.make_track_config(
+    COURSE_CONFIGS = {
+        Surface.TURF: Racetrack.layout_config(
             turf_main,
             "main",
             {1400, 1600, 1800, 2300, 2400, 2500, 2600, 3400}
         )
-            | Racetrack.make_track_config(
+                      | Racetrack.layout_config(
             turf_main,
             "main",
             {2000},
             chute=t2000_chute
-        )
-            | Racetrack.make_track_config(
-            niigata_straight,
-            "straight",
-            {1000}
         ),
-        "dirt": Racetrack.make_track_config(
+        Surface.DIRT: Racetrack.layout_config(
             dirt_main,
             "main",
             {1200, 1300, 1400, 1600, 2100, 2400}
         )
     }
-
     METADATA = {
         "id": "track_10006",
         "name": "Tokyo",
@@ -123,7 +104,7 @@ class Tokyo(Racetrack):
                     "direction": "left",
                 },
                 {
-                    "id": "turf_jump",
+                    "id": "jump_main",
                     "name": "Jump",
                     "type": "jump",
                     "obstacles": 9,
@@ -145,6 +126,7 @@ class Tokyo(Racetrack):
     }
 
     @staticmethod
+    @eventbuilder("turf", 1400, "main")
     def build_turf_1400_main(events: EventBuilder):
         events.insert(
             0,
@@ -156,6 +138,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("turf", 1600, "main")
     def build_turf_1600_main(events: EventBuilder):
         events.modify(
             0,
@@ -163,22 +146,23 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("turf", 1800, "main")
     def build_turf_1800_main(events: EventBuilder):
         events.modify(
             0,
             trigger_at=160, length=171
         )
 
-    # This method is functionally the same as defining the t2000_chute.
-    # It's left here as an example to show two ways of approaching similar
-    # physical geometry.
-    # For small chutes (e.g. Tokyo Dirt 1600m) it is preferable
-    # to use EventBuilder.
-    # For larger chutes with more advanced geometry/chutes containing
-    # multiple starting positions (e.g. Santa Anita Park's hillside turf
-    # chute), use Chute instead.
+    # This method is functionally the same as declaring the t2000_chute.
+    # It's left here as an example to show two ways of approaching
+    # similar physical geometry.
+    # For small chutes (e.g. Tokyo Dirt 1600m), it is preferable to
+    # use EventBuilder. For larger chutes with more advanced geometry/
+    # chutes containing multiple starting positions (e.g. Santa Anita
+    # Park's hillside turf chute), use Chute instead.
 
     # @staticmethod
+    # @eventbuilder("turf", 2000, "main")
     # def build_turf_2000_main(events: EventBuilder):
     #     events.remove(0, 1)
     #     events.modify(
@@ -195,6 +179,7 @@ class Tokyo(Racetrack):
     #     )
 
     @staticmethod
+    @eventbuilder("turf", 2300, "main")
     def build_turf_2300_main(events: EventBuilder):
         events.insert(
             0,
@@ -202,6 +187,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("turf", 2400, "main")
     def build_turf_2400_main(events: EventBuilder):
         events.insert(
             0,
@@ -213,6 +199,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("turf", 2500, "main")
     def build_turf_2500_main(events: EventBuilder):
         events.insert(
             0,
@@ -224,6 +211,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("turf", 3400, "main")
     def build_turf_3400_main(events: EventBuilder):
         events.insert(
             0,
@@ -235,6 +223,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("dirt", 1200, "main")
     def build_dirt_1200_main(events: EventBuilder):
         events.insert(
             0,
@@ -242,6 +231,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("dirt", 1300, "main")
     def build_dirt_1300_main(events: EventBuilder):
         events.insert(
             0,
@@ -249,6 +239,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("dirt", 1400, "main")
     def build_dirt_1400_main(events: EventBuilder):
         events.modify(
             0,
@@ -256,6 +247,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("dirt", 1600, "main")
     def build_dirt_1600_main(events: EventBuilder):
         events.modify(
             0,
@@ -265,12 +257,13 @@ class Tokyo(Racetrack):
             1,
             SurfaceChange(
                 trigger_at=0,
-                change_to="turf",
+                change_to=Surface.TURF,
                 length=100
             )
         )
 
     @staticmethod
+    @eventbuilder("dirt", 2100, "main")
     def build_dirt_2100_main(events: EventBuilder):
         events.insert(
             0,
@@ -278,6 +271,7 @@ class Tokyo(Racetrack):
         )
 
     @staticmethod
+    @eventbuilder("dirt", 2400, "main")
     def build_dirt_2400_main(events: EventBuilder):
         events.insert(
             0,
