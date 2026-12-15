@@ -18,8 +18,8 @@ from ..constants import (
     Mood,
     GroundCond,
     StrategySelectionMode,
+    HorseID,
 )
-from ..constants import ValidatedHorseID
 from ..modifiers import MOOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
 from ..utils import clamp, soft_cap, random_seed
 
@@ -141,7 +141,7 @@ class Horse(BaseModel):
     )
 
     version: str = Field(pattern=r"^horse-[0-9]+\.[0-9]+\.[0-9]+$")
-    id: ValidatedHorseID
+    id: HorseID
     name: str = Field(min_length=2, max_length=18)
     stats: Stats
     aptitudes: Aptitudes

@@ -1,34 +1,149 @@
 import re
-from typing import Annotated, NewType
+from typing import Any
 
-from pydantic import BeforeValidator
+from pydantic import GetCoreSchemaHandler
+from pydantic_core import CoreSchema, core_schema
 
-HorseID = NewType("HorseID", str)
-TrackID = NewType("TrackID", str)
-CourseID = NewType("CourseID", str)
-
-
-def validate_horse_id(value: str) -> str:
-    if not re.fullmatch(r"horse_[0-9]{5}", value):
-        raise ValueError(f"Invalid Horse ID: {value!r}")
-    return HorseID(value)
+NAMESPACE_RE = re.compile(r"[a-z0-9_-]{2,32}")
+RAW_ID_RE = re.compile(r"[a-z0-9_-]+")
 
 
-def validate_track_id(value: str) -> str:
-    if not re.fullmatch(r"track_[0-9]{5}", value):
-        raise ValueError(f"Invalid Track ID: {value!r}")
-    return TrackID(value)
+class AssetID(str):
+    prefix = ""
+
+    def __new__(cls, value: str | int) -> "AssetID":
+        value = cls.normalize_raw_id(value)
+        cls.parse(value)
+        return str.__new__(cls, value)
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+            cls,
+            source_type: Any,
+            handler: GetCoreSchemaHandler,
+    ) -> CoreSchema:
+        return core_schema.no_info_after_validator_function(
+            cls,
+            handler(str),
+        )
+
+    @classmethod
+    def parse(cls, value: str) -> tuple[str, str]:
+        if not isinstance(value, str):
+            raise TypeError(
+                f"Expected str, got {type(value).__name__}"
+            )
+
+        namespace, sep, body = value.partition(":")
+
+        if not sep:
+            raise ValueError(f"Missing ':' separator in {value!r}")
+
+        if not NAMESPACE_RE.fullmatch(namespace):
+            raise ValueError(f"Invalid namespace: {namespace!r}")
+
+        if not body.startswith(cls.prefix):
+            raise ValueError(
+                f"{cls.__name__} must start with {cls.prefix!r}"
+            )
+
+        raw_id = body[len(cls.prefix):]
+
+        if not RAW_ID_RE.fullmatch(raw_id):
+            raise ValueError(f"Invalid raw ID: {raw_id!r}")
+
+        cls.validate_parts(namespace, raw_id)
+
+        return namespace, raw_id
+
+    @classmethod
+    def validate_parts(cls, namespace: str, raw_id: str) -> None:
+        pass
+
+    @classmethod
+    def normalize_raw_id(cls, raw_id: str | int) -> str:
+        if isinstance(raw_id, bool):
+            raise TypeError("raw_id cannot be a boolean")
+
+        if isinstance(raw_id, int):
+            return f"{raw_id:05d}"
+
+        if isinstance(raw_id, str):
+            return raw_id
+
+        raise TypeError(  # type: ignore[unreachable-code]
+            f"Expected str or int, got {type(raw_id).__name__}"
+        )
+
+    @classmethod
+    def is_valid(cls, value: str) -> bool:
+        try:
+            cls.parse(value)
+            return True
+        except (ValueError, TypeError):
+            return False
+
+    @classmethod
+    def build(cls, namespace: str, raw_id: str | int):
+        raw_id = cls.normalize_raw_id(raw_id)
+        return cls(f"{namespace}:{cls.prefix}{raw_id}")
+
+    @property
+    def namespace(self) -> str:
+        return self.partition(":")[0]
+
+    @property
+    def raw_id(self) -> str:
+        return self.partition(":")[2][len(self.prefix):]
 
 
-def validate_course_id(value: str) -> str:
-    if not re.fullmatch(
-            r"course_[0-9]{5}_(?:turf|dirt|artificial)_[a-z]+_[0-9]{4}",
-            value,
-    ):
-        raise ValueError(f"Invalid Course ID: {value!r}")
-    return CourseID(value)
+class NumericAssetID(AssetID):
+    @classmethod
+    def validate_parts(cls, namespace: str, raw_id: str) -> None:
+        if not re.fullmatch(r"[0-9]{5}", raw_id):
+            raise ValueError(
+                f"{cls.__name__} must contain exactly 5 digits"
+            )
 
 
-ValidatedHorseID = Annotated[HorseID, BeforeValidator(validate_horse_id)]
-ValidatedTrackID = Annotated[TrackID, BeforeValidator(validate_track_id)]
-ValidatedCourseID = Annotated[CourseID, BeforeValidator(validate_course_id)]
+class HorseID(NumericAssetID):
+    prefix = "horse_"
+
+
+class TrackID(NumericAssetID):
+    prefix = "track_"
+
+
+class CourseID(AssetID):
+    prefix = "course_"
+
+    @classmethod
+    def validate_parts(cls, namespace: str, raw_id: str) -> None:
+        if not re.fullmatch(
+                r"[0-9]{5}_(?:turf|dirt|artificial)_[a-z]+_[0-9]{4}",
+                raw_id,
+        ):
+            raise ValueError(
+                f"Invalid {cls.__name__}: {raw_id!r}"
+            )
+
+    @property
+    def track_id(self) -> TrackID:
+        track_id = self.raw_id.split("_", maxsplit=1)[0]
+        return TrackID.build(self.namespace, track_id)
+
+
+class Namespace:
+    def __init__(self, name: str) -> None:
+        if not NAMESPACE_RE.fullmatch(name):
+            raise ValueError(f"Invalid namespace: {name!r}")
+        self.name = name
+
+    def horse(self, raw_id: str | int) -> HorseID:
+        return HorseID.build(self.name, raw_id)
+
+    def track(self, raw_id: str | int) -> TrackID:
+        return TrackID.build(self.name, raw_id)
+
+    def course(self, raw_id: str) -> CourseID:
+        return CourseID.build(self.name, raw_id)

@@ -11,9 +11,9 @@ from ..constants import (
     Surface,
     DistanceCat,
     BuiltinTrackID,
-    ValidatedTrackID
+    CourseID,
+    TrackID,
 )
-from ..constants import ValidatedCourseID
 
 
 class Course(BaseModel):
@@ -24,7 +24,7 @@ class Course(BaseModel):
     )
 
     version: str = Field(pattern=r"^course-[0-9]+\.[0-9]+\.[0-9]+$")
-    id: ValidatedCourseID
+    id: CourseID
 
     name: str = Field(min_length=1)
     surface: Surface
@@ -43,14 +43,14 @@ class Course(BaseModel):
 
         if "id" not in data:
             try:
-                track_id = BuiltinTrackID[data["name"].upper()].value
+                track_id = str(BuiltinTrackID[data["name"].upper()].value)
             except KeyError:
                 track_id = "00000"
 
             surface = data.get("surface")
             distance = data.get("distance")
 
-            if surface is not None and distance is not None:
+            if surface and distance:
                 if isinstance(surface, Surface):
                     surface = surface.name.lower()
                 elif isinstance(surface, str):
@@ -72,12 +72,12 @@ class Course(BaseModel):
         return self.id.split("_")[3]
 
     @property
-    def track_id(self) -> ValidatedTrackID:
-        return ValidatedTrackID(f"track_{self.id.split('_')[1]}")
+    def track_id(self) -> TrackID:
+        return self.id.track_id
 
     @model_validator(mode="after")
     def validate_id_consistency(self):
-        _, _, id_surface, _, id_distance = self.id.split("_")
+        _, id_surface, _, id_distance = self.id.raw_id.split("_")
 
         if id_surface.upper() != self.surface.name:
             raise ValueError(

@@ -3,26 +3,22 @@ from importlib import resources
 
 __all__ = ["get", "list_all"]
 
-from horseracing_sim.constants import (
-    ValidatedCourseID,
-    validate_course_id,
-    ValidatedTrackID,
-    validate_track_id
-)
+from ..constants import CourseID, TrackID
 
-TRACKS_PACKAGE = "horseracing_sim.assets.tracks"
+TRACKS_PACKAGE = r"horseracing_sim.assets.{}.tracks"
 
 
-def get(course_id: ValidatedCourseID | str) -> dict:
+def get(course_id: CourseID | str) -> dict:
     """Get a Course from assets with given Course ID."""
-    validate_course_id(course_id)
-    track_id = f"track_{course_id.split('_')[1]}"
+    if not isinstance(course_id, CourseID):
+        course_id = CourseID(course_id)
+    track_id = course_id.track_id
 
-    track_dir = resources.files(TRACKS_PACKAGE).joinpath(track_id)
+    track_dir = resources.files(TRACKS_PACKAGE.format(course_id.namespace)).joinpath(f"track_{track_id.raw_id}")
     if not track_dir.is_dir():
         raise FileNotFoundError(f"Track {track_id!r} not found in assets")
 
-    course_file = track_dir.joinpath(f"{course_id}.json")
+    course_file = track_dir.joinpath(f"course_{course_id.raw_id}.json")
 
     if not course_file.is_file():
         raise FileNotFoundError(
@@ -32,12 +28,14 @@ def get(course_id: ValidatedCourseID | str) -> dict:
         return json.load(f)
 
 
-def list_all(track_id: ValidatedTrackID | str | int) -> dict:
+def list_all(track_id: TrackID | str | int) -> dict:
     """List all Courses of a Track with given Track ID."""
-    ids = {}
-    track_id = _normalise_track_id(track_id)
+    if not isinstance(track_id, TrackID):
+        track_id = TrackID(track_id)
 
-    track_dir = resources.files(TRACKS_PACKAGE).joinpath(track_id)
+    ids= {}
+
+    track_dir = resources.files(TRACKS_PACKAGE.format(track_id.namespace)).joinpath(f"track_{track_id.raw_id}")
     if not track_dir.is_dir():
         raise FileNotFoundError(f"Track {track_id!r} not found in assets")
 
@@ -46,8 +44,8 @@ def list_all(track_id: ValidatedTrackID | str | int) -> dict:
             with item.open() as f:
                 data = json.load(f)
 
-            course_id = data["id"]
-            _, _, surface, layout, dist = course_id.split("_")
+            course_id = CourseID(data["id"])
+            _, surface, layout, dist = course_id.raw_id.split("_")
 
             if surface not in ids.keys():
                 ids[surface] = {}
@@ -58,11 +56,3 @@ def list_all(track_id: ValidatedTrackID | str | int) -> dict:
             ids[surface][layout][dist] = course_id
 
     return ids
-
-
-def _normalise_track_id(track_id: str | int) -> str:
-    if isinstance(track_id, int):
-        return f"track_{track_id:05d}"
-
-    validate_track_id(track_id)
-    return track_id

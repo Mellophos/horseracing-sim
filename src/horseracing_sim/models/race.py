@@ -180,7 +180,7 @@ class Race(BaseModel):
 
     def shuffle_runners(self):
         race_entries = list(self.race_entries)
-        self._rng.shuffle(race_entries)
+        random.shuffle(race_entries)
         object.__setattr__(self, "race_entries", race_entries)
 
     def __str__(self) -> str:

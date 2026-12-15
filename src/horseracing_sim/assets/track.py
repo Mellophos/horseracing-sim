@@ -3,16 +3,18 @@ from importlib import resources
 
 __all__ = ["get", "list_all"]
 
-from horseracing_sim.constants import validate_track_id
+from ..constants import TrackID
 
-TRACKS_PACKAGE = "horseracing_sim.assets.tracks"
+ASSETS_PACKAGE = "horseracing_sim.assets"
+TRACKS_PACKAGE = r"horseracing_sim.assets.{}.tracks"
 
 
-def get(track_id: str | int) -> dict:
+def get(track_id: TrackID | str | int) -> dict:
     """Get a Racetrack from assets with given Track ID."""
-    track_id = _normalise_track_id(track_id)
+    if not isinstance(track_id, TrackID):
+        track_id = TrackID(track_id)
 
-    track_dir = resources.files(TRACKS_PACKAGE).joinpath(track_id)
+    track_dir = resources.files(TRACKS_PACKAGE.format(track_id.namespace)).joinpath(f"track_{track_id.raw_id}")
     track_file = track_dir.joinpath("metadata.json")
 
     if not track_file.is_file():
@@ -22,24 +24,29 @@ def get(track_id: str | int) -> dict:
         return json.load(f)
 
 
-def list_all() -> dict:
+def list_all(namespace: str | None = None) -> dict:
     """List all Racetracks from assets."""
-    ids = {}
+    if namespace:
+        try:
+            packages = [resources.files(TRACKS_PACKAGE.format(namespace))]
+        except ModuleNotFoundError:
+            raise ModuleNotFoundError(
+                f"Namespace {namespace!r} does not exist."
+            ) from None
+    else:
+        packages = [
+            pkg
+            for directory in resources.files(ASSETS_PACKAGE).iterdir()
+            if directory.is_dir() and directory.name != "schemas"
+            for pkg in directory.iterdir()
+            if pkg.is_dir() and pkg.name == "tracks"
+        ]
 
-    for item in resources.files(TRACKS_PACKAGE).iterdir():
-        if item.is_dir():
-            for file in item.iterdir():
-                if file.is_file() and file.name == "metadata.json":
-                    with file.open() as f:
-                        data = json.load(f)
-                    ids[data["id"]] = data["name"]
-
-    return ids
-
-
-def _normalise_track_id(track_id: str | int) -> str:
-    if isinstance(track_id, int):
-        return f"track_{track_id:05d}"
-
-    validate_track_id(track_id)
-    return track_id
+    return {
+        data["id"]: data["name"]
+        for pkg in packages
+        for track in pkg.iterdir()
+        for item in track.iterdir()
+        if item.is_file() and item.name == "metadata.json"
+        for data in [json.loads(item.read_text())]
+    }

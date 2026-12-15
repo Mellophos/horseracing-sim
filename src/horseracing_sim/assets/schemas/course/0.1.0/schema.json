@@ -12,7 +12,7 @@
     "id": {
       "description": "The unique identifier for a course",
       "type": "string",
-      "pattern": "^course_[0-9]{5}_(?:turf|dirt|artificial)_[a-z]+_[0-9]{4}$"
+      "pattern": "^[a-z0-9_-]{2,32}:course_[0-9]{5}_(?:turf|dirt|artificial)_[a-z]+_[0-9]{4}$"
     },
     "name": {
       "description": "The name of the parent racetrack, e.g.: Tokyo",

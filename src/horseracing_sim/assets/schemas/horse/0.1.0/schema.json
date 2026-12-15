@@ -12,7 +12,7 @@
     "id": {
       "description": "The unique identifier for a horse",
       "type": "string",
-      "pattern": "^horse_[0-9]{5}$"
+      "pattern": "^[a-z0-9_-]{2,32}:horse_[0-9]{5}$"
     },
     "name": {
       "description": "The horse's name",
