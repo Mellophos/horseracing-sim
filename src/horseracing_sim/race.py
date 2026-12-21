@@ -11,11 +11,11 @@ from pydantic import (
 )
 from pydantic_core.core_schema import FieldSerializationInfo
 
-from .. import assets
-from ..constants import GroundCond, Season, Weather
+from . import assets
+from .constants import GroundCond, Season, Weather
 from .course import Course
 from .horse import Entry, RaceEntry, Horse
-from ..utils import derive_seed, random_seed, bracket
+from .utils import derive_seed, random_seed, bracket
 
 
 class Race(BaseModel):

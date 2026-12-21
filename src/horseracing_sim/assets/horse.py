@@ -3,28 +3,37 @@ __all__ = ["get", "list_all"]
 import json
 from importlib import resources
 
-from ..constants import HorseID
+from ..constants import HorseID, Namespace, AssetID
 
 ASSETS_PACKAGE = "horseracing_sim.assets"
-HORSES_PACKAGE = r"horseracing_sim.assets.{}.horses"
+HORSES_PACKAGE = "horseracing_sim.assets.{}.horses"
 
 
 def get(horse_id: HorseID | str | int) -> dict:
     """Get a Horse from assets with given Horse ID."""
     if not isinstance(horse_id, HorseID):
         horse_id = HorseID(horse_id)
-    filename = f"horse_{horse_id.raw_id}.json"
 
-    file_path = resources.files(HORSES_PACKAGE.format(horse_id.namespace)).joinpath(filename)
+    filename = f"{horse_id.name}.json"
+    file_path = resources.files(
+        HORSES_PACKAGE.format(horse_id.namespace.name)
+    ).joinpath(filename)
+
     if not file_path.is_file():
-        raise FileNotFoundError(f"Horse ID {horse_id!r} not found in assets.")
+        raise FileNotFoundError(
+            f"Horse ID {horse_id!r} not found in "
+            f"namespace {horse_id.namespace.name!r}."
+        )
 
     with file_path.open("r") as f:
         return json.load(f)
 
 
-def list_all(namespace: str | None = None) -> dict:
+def list_all(namespace: Namespace | str | None = None) -> dict[AssetID, str]:
     """List all Horses from assets."""
+    if isinstance(namespace, Namespace):
+        namespace = namespace.name
+
     if namespace:
         try:
             packages = [resources.files(HORSES_PACKAGE.format(namespace))]
@@ -42,7 +51,7 @@ def list_all(namespace: str | None = None) -> dict:
         ]
 
     return {
-        data["id"]: data["name"]
+        HorseID(data["id"]): data["name"]
         for pkg in packages
         for item in pkg.iterdir()
         if item.is_file() and item.name.endswith(".json")

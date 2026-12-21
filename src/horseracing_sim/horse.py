@@ -10,7 +10,7 @@ from pydantic import (
     field_serializer,
 )
 
-from ..constants import (
+from .constants import (
     Surface,
     Grade,
     DistanceCat,
@@ -20,8 +20,8 @@ from ..constants import (
     StrategySelectionMode,
     HorseID,
 )
-from ..modifiers import MOOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
-from ..utils import clamp, soft_cap, random_seed
+from .modifiers import MOOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
+from .utils import clamp, soft_cap, random_seed
 
 
 def stat_clamp(stat: float) -> float:

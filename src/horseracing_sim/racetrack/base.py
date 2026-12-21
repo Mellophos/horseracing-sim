@@ -2,16 +2,17 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import ClassVar, Iterable, Any, Literal
 
-from .course import Course
 from .event_builder import EventBuilder
 from .track_layout import TrackLayout, Chute
-from ..constants import Surface
+from ..course import Course
+from ..constants import Surface, TrackID
 
 
 @dataclass(slots=True, frozen=True)
 class TrackConfig:
     track: TrackLayout
     chute: Chute | None = None
+    from_dist: int | None = None
 
 
 SurfaceOrLiteral = Surface | Literal["turf", "dirt", "artificial"]
@@ -32,7 +33,7 @@ def eventbuilder(
         raise ValueError(
             f"Invalid distance: {distance!r}."
         )
-    key = (_parse_surface(surface), distance, layout)
+    key = (Surface.validate(surface), distance, layout)
 
     def decorator(func: Any):
         if isinstance(func, staticmethod):
@@ -44,17 +45,21 @@ def eventbuilder(
     return decorator
 
 
-class Racetrack:
+class RacetrackBase:
     NAME: ClassVar[str]
+    id: ClassVar[TrackID]
+
     COURSE_CONFIGS: ClassVar[Configuration]
-    METADATA: ClassVar[dict[str, Any]] = {}
+    METADATA: ClassVar[dict[str, Any]]
 
     EVENT_BUILDERS: ClassVar[
         dict[tuple[Surface, int, str], Callable[[EventBuilder], None]]
-    ] = {}
+    ]
+
+    _id_count: ClassVar[int] = 0
 
     @classmethod
-    def get_layout(
+    def _get_layout(
             cls,
             surface: Surface,
             distance: int,
@@ -115,10 +120,10 @@ class Racetrack:
             distance: int,
             layout: str,
     ) -> Course:
-        surface = _parse_surface(surface)
-        config = cls.get_layout(surface, distance, layout)
+        surface = Surface.validate(surface)
+        config = cls._get_layout(surface, distance, layout)
         track = config.track
-        event_list = track.events_until(distance, config.chute)
+        event_list = track.events_until(distance, config.chute, config.from_dist)
         builder = cls._get_builder(surface, distance, layout)
 
         if builder is not None:
@@ -127,12 +132,15 @@ class Racetrack:
             event_list = event_builder.build()
 
         return Course(
-            name=cls.NAME,
-            surface=surface,
-            distance=distance,
-            layout=layout,
-            width=track.width,
-            events=event_list,
+            **{
+                "name": cls.NAME,
+                "surface": surface,
+                "distance": distance,
+                "layout": layout,
+                "width": track.width,
+                "events": event_list,
+                "track_id": cls.id
+            }
         )
 
     def __init_subclass__(cls) -> None:
@@ -142,14 +150,12 @@ class Racetrack:
             raise AttributeError(
                 f"{cls.__name__} has no NAME attribute."
             )
-
         if "COURSE_CONFIGS" not in cls.__dict__:
             raise AttributeError(
                 f"{cls.__name__} has no COURSE_CONFIGS attribute."
             )
 
         cls.EVENT_BUILDERS = {}
-
         for name, attribute in cls.__dict__.items():
             func = (
                 attribute.__func__
@@ -170,9 +176,8 @@ class Racetrack:
         cls.METADATA = dict(
             cls.__dict__.get("METADATA", {})
         )
-
         if "version" not in cls.METADATA.keys():
-            cls.METADATA["version"] = "trackmeta-0.1.0"
+            cls.METADATA["version"] = "track-0.1.0"
 
         if not isinstance(getattr(cls, "NAME", None), str):
             raise TypeError(
@@ -180,42 +185,62 @@ class Racetrack:
             )
 
         cls.COURSE_CONFIGS = _normalise_course_configs(cls.COURSE_CONFIGS)
-
         _validate_course_configs(cls.COURSE_CONFIGS)
 
-    @staticmethod
-    def layout_config(
-            track: TrackLayout,
-            layout: str,
-            distances: Iterable[int],
-            chute: Chute | None = None
-    ) -> DistLayoutConfig:
-        if isinstance(distances, (str, bytes)):
-            raise TypeError(
-                "distances must be an iterable of integers."
-            )
+        track_id = cls.__dict__.get("id")
+        if track_id is None:
+            RacetrackBase._id_count += 1
+            track_id = f"custom:track_{RacetrackBase._id_count:05d}"
+        cls.id = TrackID(track_id)  # type: ignore
 
-        distances = tuple(distances)
+def layout_config(
+        track: TrackLayout,
+        layout: str,
+        distances: Iterable[int],
+        chute: Chute | None = None,
+        from_dist: int | None = None
+) -> DistLayoutConfig:
+    if (
+            chute is not None and from_dist is None or
+            chute is None and from_dist is not None
+    ):
+        raise ValueError(
+            "Both chute and from_dist must be provided."
+        )
 
-        if not distances:
-            raise ValueError("At least one distance must be provided.")
+    if isinstance(distances, (str, bytes)):
+        raise TypeError(
+            "distances must be an iterable of integers."
+        )
 
-        if any(
-                not isinstance(dist, int)
-                or isinstance(dist, bool)
-                or not (1000 <= dist <= 5000)
-                for dist in distances
-        ):
-            raise ValueError(
-                "All distances must be integers in range [1000, 5000].")
+    distances = tuple(distances)
 
-        if len(distances) != len(set(distances)):
-            raise ValueError("Duplicate distances are not allowed.")
+    if not distances:
+        raise ValueError("At least one distance must be provided.")
 
-        return {
-            (dist, layout): TrackConfig(track, chute)
+    if any(
+            not isinstance(dist, int)
+            or isinstance(dist, bool)
+            or not (1000 <= dist <= 5000)
             for dist in distances
-        }
+    ):
+        raise ValueError(
+            "All distances must be integers in range [1000, 5000].")
+
+    if len(distances) != len(set(distances)):
+        raise ValueError("Duplicate distances are not allowed.")
+
+    if from_dist is not None and from_dist < 0:
+        raise ValueError("from_dist cannot be negative.")
+
+    return {
+        (dist, layout): TrackConfig(
+            track=track,
+            chute=chute,
+            from_dist=from_dist
+        )
+        for dist in distances
+    }
 
 
 def _normalise_course_configs(
@@ -223,7 +248,7 @@ def _normalise_course_configs(
 ) -> Configuration:
     result = {}
     for surface, configs in config.items():
-        surface = _parse_surface(surface)
+        surface = Surface.validate(surface)
 
         if surface in result:
             raise ValueError(
@@ -282,20 +307,3 @@ def _validate_course_configs(config: Configuration) -> None:
                     f"Invalid track configuration: {track_config!r}. "
                     "Expected TrackConfig."
                 )
-
-
-def _parse_surface(value: SurfaceOrLiteral) -> Surface:
-    if isinstance(value, Surface):
-        return value
-
-    if isinstance(value, str):
-        try:
-            return Surface[value.upper()]
-        except KeyError:
-            raise ValueError(
-                f"Invalid surface: {value!r}. "
-            )
-
-    raise ValueError(  # type: ignore[unreachable-code]
-        f"Invalid surface: {value!r}. "
-    )

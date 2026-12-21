@@ -1,8 +1,11 @@
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from pydantic import GetCoreSchemaHandler
 from pydantic_core import CoreSchema, core_schema
+
+from ..constants import Surface
 
 NAMESPACE_RE = re.compile(r"[a-z0-9_-]{2,32}")
 RAW_ID_RE = re.compile(r"[a-z0-9_-]+")
@@ -84,17 +87,26 @@ class AssetID(str):
             return False
 
     @classmethod
-    def build(cls, namespace: str, raw_id: str | int):
+    def build(cls, namespace: Namespace | str, raw_id: str | int):
+        if isinstance(namespace, Namespace):
+            namespace = namespace.name
         raw_id = cls.normalize_raw_id(raw_id)
         return cls(f"{namespace}:{cls.prefix}{raw_id}")
 
     @property
-    def namespace(self) -> str:
-        return self.partition(":")[0]
+    def namespace(self) -> Namespace:
+        """The namespace of this ID"""
+        return Namespace(self.partition(":")[0])
 
     @property
-    def raw_id(self) -> str:
+    def raw(self) -> str:
+        """The raw name of this ID without its namespace and prefix"""
         return self.partition(":")[2][len(self.prefix):]
+
+    @property
+    def name(self) -> str:
+        """The base name of this ID without its parent namespace"""
+        return self.partition(":")[2]
 
 
 class NumericAssetID(AssetID):
@@ -129,15 +141,26 @@ class CourseID(AssetID):
 
     @property
     def track_id(self) -> TrackID:
-        track_id = self.raw_id.split("_", maxsplit=1)[0]
+        track_id = self.raw.split("_", maxsplit=1)[0]
         return TrackID.build(self.namespace, track_id)
 
+    @property
+    def components(self) -> tuple[TrackID, Surface, str, int]:
+        track_id = self.track_id
+        _, surface, layout, distance = self.rsplit("_", maxsplit=3)
+        surface = Surface[surface.upper()]
+        distance = int(distance)
 
+        return track_id, surface, layout, distance
+
+
+@dataclass(frozen=True, slots=True)
 class Namespace:
-    def __init__(self, name: str) -> None:
-        if not NAMESPACE_RE.fullmatch(name):
-            raise ValueError(f"Invalid namespace: {name!r}")
-        self.name = name
+    name: str
+
+    def __post_init__(self) -> None:
+        if not NAMESPACE_RE.fullmatch(self.name):
+            raise ValueError(f"Invalid namespace: {self.name!r}")
 
     def horse(self, raw_id: str | int) -> HorseID:
         return HorseID.build(self.name, raw_id)

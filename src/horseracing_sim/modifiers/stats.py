@@ -1,5 +1,5 @@
 from .modifier_table import ModifierTable
-from ..constants import GroundCond, Mood, Surface, Grade
+from ..constants import GroundCond, Mood, Surface, Grade, Strategy
 
 MOOD = ModifierTable(
     name="Mood Multiplier",
@@ -80,4 +80,30 @@ GRADE_WIT = ModifierTable(
         Grade.G: 0.1,
     },
     expected_keys=frozenset(Grade),
+)
+
+STRAT_PHASE = ModifierTable(
+    name="Strategy-Phase Multiplier",
+    source="pg.8 [Strategy Phase Modifier]",
+    values={
+        Strategy.RUNAWAY: (1.063, 0.962, 0.95, 0.95),
+        Strategy.FRONT: (1.000, 0.980, 0.962, 0.962),
+        Strategy.PACE: (0.978, 0.991, 0.975, 0.975),
+        Strategy.LATE: (0.938, 0.998, 0.994, 0.994),
+        Strategy.END: (0.931, 1.000, 1.000, 1.000),
+    },
+    expected_keys=frozenset(Strategy),
+)
+
+STRAT_HP = ModifierTable(
+    name="Strategy Multiplier",
+    source="pg.12 [Strategy Coefficient",
+    values={
+        Strategy.RUNAWAY: 0.86,
+        Strategy.FRONT: 0.95,
+        Strategy.PACE: 0.89,
+        Strategy.LATE: 1.0,
+        Strategy.END: 0.995
+    },
+    expected_keys=frozenset(Strategy),
 )

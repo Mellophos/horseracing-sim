@@ -1,0 +1,724 @@
+{
+  "name": "Tokyo",
+  "id": "horseracing_sim:track_10006",
+  "layouts": {
+    "turf_main": {
+      "type": "loop",
+      "width": 30.0,
+      "length": 2083,
+      "events": [
+        {
+          "trigger_at": 0,
+          "id": 0,
+          "straight_id": 1,
+          "type": 1,
+          "is_start": false
+        },
+        {
+          "trigger_at": 471,
+          "id": 2,
+          "gradient": 1.19,
+          "length": 176
+        },
+        {
+          "trigger_at": 525,
+          "id": 0,
+          "straight_id": 1,
+          "type": 1,
+          "is_start": true
+        },
+        {
+          "trigger_at": 770,
+          "id": 1,
+          "number": 4,
+          "direction": -1,
+          "length": 245
+        },
+        {
+          "trigger_at": 882,
+          "id": 2,
+          "gradient": 0.1,
+          "length": 411
+        },
+        {
+          "trigger_at": 1035,
+          "id": 0,
+          "straight_id": 2,
+          "type": 2,
+          "is_start": false
+        },
+        {
+          "trigger_at": 1035,
+          "id": 1,
+          "number": 3,
+          "direction": -1,
+          "length": 265
+        },
+        {
+          "trigger_at": 1145,
+          "id": 2,
+          "gradient": -0.84,
+          "length": 263
+        },
+        {
+          "trigger_at": 1281,
+          "id": 2,
+          "gradient": 1.75,
+          "length": 80
+        },
+        {
+          "trigger_at": 1479,
+          "id": 0,
+          "straight_id": 2,
+          "type": 2,
+          "is_start": true
+        },
+        {
+          "trigger_at": 1737,
+          "id": 1,
+          "number": 2,
+          "direction": -1,
+          "length": 258
+        },
+        {
+          "trigger_at": 1898,
+          "id": 2,
+          "gradient": -0.28,
+          "length": 617
+        },
+        {
+          "trigger_at": 2000,
+          "id": 0,
+          "straight_id": 1,
+          "type": 1,
+          "is_start": false
+        },
+        {
+          "trigger_at": 2000,
+          "id": 1,
+          "number": 1,
+          "direction": -1,
+          "length": 263
+        },
+        {
+          "trigger_at": 2083,
+          "id": 0,
+          "straight_id": 1,
+          "type": 1,
+          "is_start": true
+        }
+      ]
+    },
+    "dirt_main": {
+      "type": "loop",
+      "width": 25.0,
+      "length": 1899,
+      "events": [
+        {
+          "trigger_at": 0,
+          "id": 0,
+          "straight_id": 1,
+          "type": 1,
+          "is_start": false
+        },
+        {
+          "trigger_at": 501,
+          "id": 0,
+          "straight_id": 1,
+          "type": 1,
+          "is_start": true
+        },
+        {
+          "trigger_at": 501,
+          "id": 2,
+          "gradient": 0.83,
+          "length": 302
+        },
+        {
+          "trigger_at": 723,
+          "id": 1,
+          "number": 4,
+          "direction": -1,
+          "length": 222
+        },
+        {
+          "trigger_at": 946,
+          "id": 0,
+          "straight_id": 2,
+          "type": 2,
+          "is_start": false
+        },
+        {
+          "trigger_at": 946,
+          "id": 1,
+          "number": 3,
+          "direction": -1,
+          "length": 223
+        },
+        {
+          "trigger_at": 1015,
+          "id": 2,
+          "gradient": -0.76,
+          "length": 195
+        },
+        {
+          "trigger_at": 1208,
+          "id": 2,
+          "gradient": 0.66,
+          "length": 118
+        },
+        {
+          "trigger_at": 1386,
+          "id": 0,
+          "straight_id": 2,
+          "type": 2,
+          "is_start": true
+        },
+        {
+          "trigger_at": 1616,
+          "id": 1,
+          "number": 2,
+          "direction": -1,
+          "length": 230
+        },
+        {
+          "trigger_at": 1840,
+          "id": 0,
+          "straight_id": 1,
+          "type": 1,
+          "is_start": false
+        },
+        {
+          "trigger_at": 1840,
+          "id": 1,
+          "number": 1,
+          "direction": -1,
+          "length": 224
+        },
+        {
+          "trigger_at": 1898,
+          "id": 2,
+          "gradient": -0.26,
+          "length": 690
+        },
+        {
+          "trigger_at": 1899,
+          "id": 0,
+          "straight_id": 1,
+          "type": 1,
+          "is_start": true
+        }
+      ]
+    }
+  },
+  "chutes": {
+    "t2000_chute": {
+      "length": 521,
+      "events": [
+        {
+          "trigger_at": 91,
+          "id": 0,
+          "straight_id": 2,
+          "type": 2,
+          "is_start": true
+        },
+        {
+          "trigger_at": 134,
+          "id": 2,
+          "gradient": -0.28,
+          "length": 332
+        },
+        {
+          "trigger_at": 366,
+          "id": 1,
+          "number": 2,
+          "direction": -1,
+          "length": 275
+        }
+      ]
+    }
+  },
+  "course_configs": {
+    "turf": [
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          1600
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          2400
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          2500
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          1800
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          3400
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          2600
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          1400
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          2300
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "turf_main",
+        "layout": "main",
+        "distances": [
+          2000
+        ],
+        "chute": "t2000_chute",
+        "from_dist": 1479
+      }
+    ],
+    "dirt": [
+      {
+        "track": "dirt_main",
+        "layout": "main",
+        "distances": [
+          1600
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "dirt_main",
+        "layout": "main",
+        "distances": [
+          2400
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "dirt_main",
+        "layout": "main",
+        "distances": [
+          1200
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "dirt_main",
+        "layout": "main",
+        "distances": [
+          1300
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "dirt_main",
+        "layout": "main",
+        "distances": [
+          2100
+        ],
+        "chute": null,
+        "from_dist": null
+      },
+      {
+        "track": "dirt_main",
+        "layout": "main",
+        "distances": [
+          1400
+        ],
+        "chute": null,
+        "from_dist": null
+      }
+    ]
+  },
+  "event_builders": [
+    {
+      "key": [
+        0,
+        1400,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 2,
+            "gradient": -0.28,
+            "length": 119
+          },
+          "op": "insert"
+        },
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 2,
+            "type": 2,
+            "is_start": true
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        0,
+        1600,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "kwargs": {
+            "trigger_at": 0
+          },
+          "op": "modify"
+        }
+      ]
+    },
+    {
+      "key": [
+        0,
+        1800,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "kwargs": {
+            "trigger_at": 160,
+            "length": 171
+          },
+          "op": "modify"
+        }
+      ]
+    },
+    {
+      "key": [
+        0,
+        2300,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 1,
+            "type": 1,
+            "is_start": true
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        0,
+        2400,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 2,
+            "gradient": 1.19,
+            "length": 22
+          },
+          "op": "insert"
+        },
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 1,
+            "type": 1,
+            "is_start": true
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        0,
+        2500,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 1,
+            "type": 1,
+            "is_start": true
+          },
+          "op": "insert"
+        },
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 2,
+            "gradient": 1.19,
+            "length": 122
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        0,
+        3400,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 2,
+            "type": 2,
+            "is_start": true
+          },
+          "op": "insert"
+        },
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 2,
+            "gradient": -0.28,
+            "length": 36
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        1,
+        1200,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 2,
+            "type": 2,
+            "is_start": true
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        1,
+        1300,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 2,
+            "type": 2,
+            "is_start": true
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        1,
+        1400,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "kwargs": {
+            "trigger_at": 0
+          },
+          "op": "modify"
+        }
+      ]
+    },
+    {
+      "key": [
+        1,
+        1600,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "kwargs": {
+            "trigger_at": 0
+          },
+          "op": "modify"
+        },
+        {
+          "index": 1,
+          "event": {
+            "trigger_at": 0,
+            "id": 3,
+            "change_to": 0,
+            "length": 100
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        1,
+        2100,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 1,
+            "type": 1,
+            "is_start": true
+          },
+          "op": "insert"
+        }
+      ]
+    },
+    {
+      "key": [
+        1,
+        2400,
+        "main"
+      ],
+      "operations": [
+        {
+          "index": 0,
+          "event": {
+            "trigger_at": 0,
+            "id": 0,
+            "straight_id": 1,
+            "type": 1,
+            "is_start": true
+          },
+          "op": "insert"
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "name": "Tokyo",
+    "abbr": "TKY",
+    "desc": "Japan's premier racecourse. Home to prestigious events like the Japanese Derby and Japan Cup.",
+    "country": "Japan",
+    "jurisdiction": "JRA",
+    "surfaces": [
+      "turf",
+      "dirt"
+    ],
+    "track_types": [
+      "flat",
+      "jump"
+    ],
+    "courses": {
+      "turf": [
+        {
+          "id": "turf_main",
+          "name": "Main",
+          "type": "flat",
+          "homestraight_length": 525,
+          "total_length": 2083,
+          "direction": "left"
+        },
+        {
+          "id": "jump_main",
+          "name": "Jump",
+          "type": "jump",
+          "obstacles": 9,
+          "total_length": 1675,
+          "direction": "left"
+        }
+      ],
+      "dirt": [
+        {
+          "id": "dirt_main",
+          "name": "Main",
+          "type": "flat",
+          "homestraight_length": 501,
+          "total_length": 1899,
+          "direction": "left"
+        }
+      ]
+    }
+  }
+}

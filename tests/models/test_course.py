@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from horseracing_sim.constants import Surface, DistanceCat
-from horseracing_sim.models.course import Course
+from horseracing_sim.course import Course
 
 
 @pytest.fixture

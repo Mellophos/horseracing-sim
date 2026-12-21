@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
-from .events import CourseEventType
+from ..events import CourseEventType
 
 LayoutType = Literal["loop", "linear"]
 
@@ -112,18 +112,19 @@ class TrackLayout:
             self,
             events: list[CourseEventType],
             distance: int,
-            chute: Chute
+            chute: Chute,
+            chute_from_dist: int
     ) -> list[CourseEventType]:
         total_laps = distance // self.length if self.type == "loop" else 0
         for event in chute.events:
-            if event.trigger_at + chute.from_dist >= distance:
+            if event.trigger_at + chute_from_dist >= distance:
                 break
 
             events.append(
                 event.model_copy(
                     update={
                         "trigger_at": distance - (
-                                chute.from_dist + event.trigger_at
+                                chute_from_dist + event.trigger_at
                         ) - total_laps * self.length
                     }
                 )
@@ -135,31 +136,27 @@ class TrackLayout:
             self,
             distance: int,
             chute: Chute | None = None,
+            chute_from_dist: int | None = None,
     ) -> list[CourseEventType]:
-
-        stop_at = chute.from_dist if chute else distance
+        stop_at = chute_from_dist if chute_from_dist else distance
 
         if self.type == "loop":
             events = self._build_events_for_loop(distance, stop_at)
         elif self.type == "linear":
             events = self._build_events_for_linear(distance, stop_at)
 
-        if chute is not None:
-            events = self._merge_chute_events(events, distance, chute)
+        if chute is not None and chute_from_dist is not None:
+            events = self._merge_chute_events(events, distance, chute, chute_from_dist)
 
         return events
 
 
 @dataclass(slots=True, frozen=True)
 class Chute:
-    from_dist: int
     length: int
     events: list[CourseEventType]
 
     def __post_init__(self):
-        if self.from_dist < 0:
-            raise ValueError("from_dist cannot be negative")
-
         if self.length <= 0:
             raise ValueError("Length must be positive")
 

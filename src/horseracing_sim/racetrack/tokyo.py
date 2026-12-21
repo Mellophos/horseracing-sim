@@ -1,12 +1,14 @@
+from .base import RacetrackBase, eventbuilder, layout_config
 from .event_builder import EventBuilder
-from .events import Straight, Slope, Corner, SurfaceChange
-from .racetrack import Racetrack, eventbuilder
 from .track_layout import TrackLayout, Chute
+from ..events import Straight, Slope, Corner, SurfaceChange
 from ..constants import Surface
 
 
-class Tokyo(Racetrack):
+class Tokyo(RacetrackBase):
     NAME = "Tokyo"
+    id = "horseracing_sim:track_10006"
+
     turf_main = TrackLayout(
         type="loop",
         length=2083,
@@ -53,7 +55,6 @@ class Tokyo(Racetrack):
     )
 
     t2000_chute = Chute(
-        from_dist=1479,
         length=521,
         events=[
             Straight(trigger_at=91, type=2, straight_id=2, is_start=True),
@@ -63,18 +64,19 @@ class Tokyo(Racetrack):
     )
 
     COURSE_CONFIGS = {
-        Surface.TURF: Racetrack.layout_config(
+        Surface.TURF: layout_config(
             turf_main,
             "main",
             {1400, 1600, 1800, 2300, 2400, 2500, 2600, 3400}
         )
-                      | Racetrack.layout_config(
+                      | layout_config(
             turf_main,
             "main",
             {2000},
-            chute=t2000_chute
+            chute=t2000_chute,
+            from_dist=1479
         ),
-        Surface.DIRT: Racetrack.layout_config(
+        Surface.DIRT: layout_config(
             dirt_main,
             "main",
             {1200, 1300, 1400, 1600, 2100, 2400}

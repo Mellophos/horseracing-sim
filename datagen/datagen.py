@@ -6,8 +6,8 @@ from pathlib import Path
 from jsonschema.validators import Draft202012Validator
 
 from horseracing_sim.constants import Surface
-from horseracing_sim.models.racetrack import Racetrack
-from horseracing_sim.models.tokyo import Tokyo
+from horseracing_sim.racetrack.base import RacetrackBase
+from horseracing_sim.racetrack.tokyo import Tokyo
 from horseracing_sim.validation.json import load_schema
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -136,7 +136,7 @@ class HorseProvider(BaseJsonProvider):
 
 class RacetrackProvider(BaseJsonProvider):
     def generate(self):
-        racetrack: type[Racetrack] = Tokyo
+        racetrack: type[RacetrackBase] = Tokyo
 
         metadata = racetrack.METADATA
         track_id = metadata['id']

@@ -1,7 +1,7 @@
 import pytest
 from pydantic import BaseModel
 
-from horseracing_sim.models.track_layout import TrackLayout, Chute
+from horseracing_sim.racetrack import TrackLayout, Chute
 
 
 class MockCourseEvent(BaseModel):

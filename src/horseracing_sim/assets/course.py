@@ -1,11 +1,11 @@
+__all__ = ["get", "list_all"]
+
 import json
 from importlib import resources
 
-__all__ = ["get", "list_all"]
+from ..constants import CourseID, TrackID, Surface, AssetID
 
-from ..constants import CourseID, TrackID
-
-TRACKS_PACKAGE = r"horseracing_sim.assets.{}.tracks"
+TRACKS_PACKAGE = "horseracing_sim.assets.{}.tracks"
 
 
 def get(course_id: CourseID | str) -> dict:
@@ -14,11 +14,14 @@ def get(course_id: CourseID | str) -> dict:
         course_id = CourseID(course_id)
     track_id = course_id.track_id
 
-    track_dir = resources.files(TRACKS_PACKAGE.format(course_id.namespace)).joinpath(f"track_{track_id.raw_id}")
+    track_dir = resources.files(
+        TRACKS_PACKAGE.format(course_id.namespace.name)
+    ).joinpath(track_id.name)
+
     if not track_dir.is_dir():
         raise FileNotFoundError(f"Track {track_id!r} not found in assets")
 
-    course_file = track_dir.joinpath(f"course_{course_id.raw_id}.json")
+    course_file = track_dir.joinpath(f"{course_id.name}.json")
 
     if not course_file.is_file():
         raise FileNotFoundError(
@@ -28,14 +31,19 @@ def get(course_id: CourseID | str) -> dict:
         return json.load(f)
 
 
-def list_all(track_id: TrackID | str | int) -> dict:
+def list_all(
+        track_id: TrackID | str | int
+) -> dict[Surface, dict[str, dict[int, AssetID]]]:
     """List all Courses of a Track with given Track ID."""
     if not isinstance(track_id, TrackID):
         track_id = TrackID(track_id)
 
-    ids= {}
+    ids = {}
 
-    track_dir = resources.files(TRACKS_PACKAGE.format(track_id.namespace)).joinpath(f"track_{track_id.raw_id}")
+    track_dir = resources.files(
+        TRACKS_PACKAGE.format(track_id.namespace.name)
+    ).joinpath(track_id.name)
+
     if not track_dir.is_dir():
         raise FileNotFoundError(f"Track {track_id!r} not found in assets")
 
@@ -45,7 +53,9 @@ def list_all(track_id: TrackID | str | int) -> dict:
                 data = json.load(f)
 
             course_id = CourseID(data["id"])
-            _, surface, layout, dist = course_id.raw_id.split("_")
+            _, surface, layout, dist = course_id.raw.split("_")
+            surface = Surface[surface.upper()]
+            dist = int(dist)
 
             if surface not in ids.keys():
                 ids[surface] = {}

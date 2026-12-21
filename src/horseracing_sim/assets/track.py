@@ -1,12 +1,12 @@
+__all__ = ["get", "list_all"]
+
 import json
 from importlib import resources
 
-__all__ = ["get", "list_all"]
-
-from ..constants import TrackID
+from ..constants import TrackID, Namespace, AssetID
 
 ASSETS_PACKAGE = "horseracing_sim.assets"
-TRACKS_PACKAGE = r"horseracing_sim.assets.{}.tracks"
+TRACKS_PACKAGE = "horseracing_sim.assets.{}.tracks"
 
 
 def get(track_id: TrackID | str | int) -> dict:
@@ -14,17 +14,19 @@ def get(track_id: TrackID | str | int) -> dict:
     if not isinstance(track_id, TrackID):
         track_id = TrackID(track_id)
 
-    track_dir = resources.files(TRACKS_PACKAGE.format(track_id.namespace)).joinpath(f"track_{track_id.raw_id}")
-    track_file = track_dir.joinpath("metadata.json")
+    track_dir = resources.files(
+        TRACKS_PACKAGE.format(track_id.namespace.name)
+    ).joinpath(track_id.name)
+    meta_file = track_dir.joinpath("metadata.json")
 
-    if not track_file.is_file():
+    if not meta_file.is_file():
         raise FileNotFoundError(f"Track {track_id!r} not found in assets.")
 
-    with track_file.open("r") as f:
+    with meta_file.open("r") as f:
         return json.load(f)
 
 
-def list_all(namespace: str | None = None) -> dict:
+def list_all(namespace: Namespace | str | None = None) -> dict[AssetID, str]:
     """List all Racetracks from assets."""
     if namespace:
         try:
@@ -43,7 +45,7 @@ def list_all(namespace: str | None = None) -> dict:
         ]
 
     return {
-        data["id"]: data["name"]
+        TrackID(data["id"]): data["name"]
         for pkg in packages
         for track in pkg.iterdir()
         for item in track.iterdir()

@@ -1,8 +1,8 @@
 from typing import Literal, Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field
 
-from ..constants import Surface
+from .constants import Surface
 
 
 class CourseEvent(BaseModel):
@@ -16,7 +16,7 @@ class CourseEvent(BaseModel):
         trigger_at: Distance in metres from the start of the course
             at which the event takes effect.
     """
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
+    model_config = ConfigDict(extra="forbid", frozen=True)
 
     trigger_at: int = Field(ge=0)
 
@@ -94,15 +94,6 @@ class SurfaceChange(CourseEvent):
     change_to: Surface
     length: int = Field(ge=1)
 
-    @field_validator("change_to", mode="before")
-    @classmethod
-    def parse_surface(cls, value):
-        if isinstance(value, str):
-            return Surface[value.upper()]
-        if isinstance(value, int):
-            return Surface(value)
-        return value
-
 
 class WidthChange(CourseEvent):
     """Represent a change in the Course's maximum width.
@@ -123,7 +114,6 @@ CourseEventType = Annotated[
     Straight | Corner | Slope | SurfaceChange | WidthChange,
     Field(discriminator="id")
 ]
-
 
 #
 # class CourseEvents(RootModel[list[CourseEventType]]):

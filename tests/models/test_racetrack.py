@@ -1,8 +1,8 @@
 import pytest
 
 from horseracing_sim.constants import Surface
-from horseracing_sim.models.track_layout import TrackLayout, Chute
-from horseracing_sim.models.racetrack import (
+from horseracing_sim.racetrack import TrackLayout, Chute
+from horseracing_sim.racetrack import (
     Racetrack,
     TrackConfig,
     _normalise_course_configs,

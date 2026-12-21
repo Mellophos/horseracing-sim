@@ -1,4 +1,5 @@
 from enum import Enum, unique
+from typing import Any
 
 
 @unique
@@ -27,6 +28,32 @@ class Surface(Enum):
     TURF = 0
     DIRT = 1
     ARTIFICIAL = 2
+
+    @classmethod
+    def validate(
+            cls,
+            value: Any
+    ) -> "Surface":
+        if isinstance(value, Surface):
+            return value
+
+        if isinstance(value, int):
+            return Surface(value)
+
+        if isinstance(value, str):
+            try:
+                return Surface(int(value))
+            except ValueError:
+                try:
+                    return Surface[value.upper()]
+                except KeyError:
+                    raise ValueError(
+                        f"Invalid surface: {value!r}. "
+                    )
+
+        raise ValueError(  # type: ignore[unreachable-code]
+            f"Invalid surface: {value!r}. "
+        )
 
 
 @unique

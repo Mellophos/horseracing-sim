@@ -2,7 +2,7 @@ import pytest
 from pydantic import BaseModel, ConfigDict, ValidationError
 
 from horseracing_sim.constants import Surface
-from horseracing_sim.models.events import (
+from horseracing_sim.events import (
     CourseEvent,
     Straight,
     Corner,
