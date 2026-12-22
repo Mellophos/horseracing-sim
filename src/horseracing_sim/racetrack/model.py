@@ -1,11 +1,11 @@
 from typing import Literal, Any
 
-from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_validator
 
+from horseracing_sim.constants import Surface, TrackID
+from horseracing_sim.course import Course
 from .operations import LayoutConfig, EventBuilderConfig
 from .track_layout import TrackLayout, Chute
-from horseracing_sim.course import Course
-from horseracing_sim.constants import Surface, TrackID
 
 SurfaceOrLiteral = Surface | Literal["turf", "dirt", "artificial"]
 
@@ -134,6 +134,47 @@ class Racetrack(BaseModel):
                 "track_id": self.id.raw
             }
         )
+
+    @model_validator(mode="after")
+    def check_layout_references(self):
+        tracks = set(self.layouts.keys())
+        chutes = set(self.chutes.keys())
+
+        track_refs = {
+            config.track
+            for configs in self.course_configs.values()
+            for config in configs
+        }
+        chute_refs = {
+            config.chute
+            for configs in self.course_configs.values()
+            for config in configs
+            if config.chute is not None
+        }
+
+        missing_tracks = track_refs - tracks
+        missing_chutes = chute_refs - chutes
+
+        if missing_tracks or missing_chutes:
+            details = []
+
+            if missing_tracks:
+                details.append(
+                    f"    Undefined tracks: {sorted(missing_tracks)}\n"
+                    f"    Defined tracks: {sorted(tracks)}\n"
+                )
+            if missing_chutes:
+                details.append(
+                    f"    Undefined chutes: {sorted(missing_chutes)}\n"
+                    f"    Defined chutes: {sorted(chutes)}\n"
+                )
+
+            raise ValueError(
+                "Course configs reference undefined tracks/chutes:\n"
+                + "".join(details)
+            )
+
+        return self
 
     @field_validator("course_configs", mode="before")
     @classmethod

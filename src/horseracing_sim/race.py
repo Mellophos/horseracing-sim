@@ -179,8 +179,9 @@ class Race(BaseModel):
             self.race_entries[index].scratched = True
 
     def shuffle_runners(self):
+        rng = random.Random(derive_seed(self.seed, "shuffle_runners"))
         race_entries = list(self.race_entries)
-        random.shuffle(race_entries)
+        rng.shuffle(race_entries)
         object.__setattr__(self, "race_entries", race_entries)
 
     def __str__(self) -> str:
@@ -192,8 +193,8 @@ class Race(BaseModel):
         line_3 = (
             f"{course.name.upper()}  "
             f"{course.surface.name.capitalize()} "
-            f"{f'({course.layout.capitalize()})' if course.layout != 'main'
-            else ''}  "
+            f"{f'({course.layout.capitalize()}) '
+            if course.layout.lower() != 'main' else ''} "
             f"{course.distance}m ({course.distance_cat.name.capitalize()})"
         )
         line_4 = (

@@ -244,70 +244,14 @@
         "track": "turf_main",
         "layout": "main",
         "distances": [
-          1600
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "turf_main",
-        "layout": "main",
-        "distances": [
-          2400
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "turf_main",
-        "layout": "main",
-        "distances": [
-          2500
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "turf_main",
-        "layout": "main",
-        "distances": [
-          1800
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "turf_main",
-        "layout": "main",
-        "distances": [
+          1400,
+          1600,
+          1800,
+          2300,
+          2400,
+          2500,
+          2600,
           3400
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "turf_main",
-        "layout": "main",
-        "distances": [
-          2600
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "turf_main",
-        "layout": "main",
-        "distances": [
-          1400
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "turf_main",
-        "layout": "main",
-        "distances": [
-          2300
         ],
         "chute": null,
         "from_dist": null
@@ -327,52 +271,12 @@
         "track": "dirt_main",
         "layout": "main",
         "distances": [
-          1600
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "dirt_main",
-        "layout": "main",
-        "distances": [
+          1200,
+          1300,
+          1400,
+          1600,
+          2100,
           2400
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "dirt_main",
-        "layout": "main",
-        "distances": [
-          1200
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "dirt_main",
-        "layout": "main",
-        "distances": [
-          1300
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "dirt_main",
-        "layout": "main",
-        "distances": [
-          2100
-        ],
-        "chute": null,
-        "from_dist": null
-      },
-      {
-        "track": "dirt_main",
-        "layout": "main",
-        "distances": [
-          1400
         ],
         "chute": null,
         "from_dist": null

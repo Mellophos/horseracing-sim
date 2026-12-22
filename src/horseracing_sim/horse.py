@@ -157,6 +157,8 @@ class Entry:
 @dataclass
 class RaceEntry:
     horse: Horse
+    # post_position: int
+
     chosen_strat: Strategy
     mood: Mood
 
