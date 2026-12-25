@@ -15,7 +15,7 @@ from . import assets
 from .constants import GroundCond, Season, Weather
 from .course import Course
 from .horse import Entry, RaceEntry, Horse
-from .utils import derive_seed, random_seed, bracket
+from .utils import derive_seed, random_seed
 
 
 class Race(BaseModel):
@@ -183,63 +183,3 @@ class Race(BaseModel):
         race_entries = list(self.race_entries)
         rng.shuffle(race_entries)
         object.__setattr__(self, "race_entries", race_entries)
-
-    def __str__(self) -> str:
-        course = self.course
-
-        line_1 = (f"{self.name.upper()}"
-                  f"{f'  {self.grade}' if self.grade else ''}")
-        line_2 = self.class_
-        line_3 = (
-            f"{course.name.upper()}  "
-            f"{course.surface.name.capitalize()} "
-            f"{f'({course.layout.capitalize()}) '
-            if course.layout.lower() != 'main' else ''} "
-            f"{course.distance}m ({course.distance_cat.name.capitalize()})"
-        )
-        line_4 = (
-            f"{len(self.entries)} Rnrs  "
-            f"{self.season.name.capitalize()}  "  # type: ignore
-            f"{self.weather.name.capitalize()}  "  # type: ignore
-            f"{self.ground_condition.name.capitalize()}"  # type: ignore
-        )
-
-        width = max(53, *(
-            len(line) + 2 for line in (line_1, line_2, line_3, line_4)
-        ))
-        border = "─" * width
-
-        result = [
-            f"┌{border}┐",
-            *(f"│{line.center(width)}│" for line in
-              (line_1, line_2, line_3, line_4)),
-        ]
-
-        runner_border = "┌" + "─" * 31 + "┬" + "─" * 10 + "┬" + "─" * 8 + "┐"
-        runner_header = "│[BK][PP] HORSE............. -> │ STRATEGY │ MOOD   │"
-        runner_footer = "└" + "─" * 31 + "┴" + "─" * 10 + "┴" + "─" * 8 + "┘"
-
-        runners = [runner_border, runner_header]
-
-        for pp, entry in enumerate(self.race_entries, start=1):
-            if entry.scratched:
-                runners.append(
-                    f"│\033[9m[{bracket(pp, len(self.entries)):<2}][{pp:<2}] "
-                    f"{entry.horse.name:.<18} -> │ "
-                    f"{entry.chosen_strat.name.capitalize():<8} │ "
-                    f"{entry.mood.name.capitalize():<6} \033[0m│"
-                )
-                continue
-
-            runners.append(
-                f"│[{bracket(pp, len(self.entries)):<2}][{pp:<2}] "
-                f"{entry.horse.name:.<18} -> │ "
-                f"{entry.chosen_strat.name.capitalize():<8} │ "
-                f"{entry.mood.name.capitalize():<6} │"
-            )
-
-        runners.append(runner_footer)
-        result.extend(f"│{line.center(width)}│" for line in runners)
-        result.append(f"└{border}┘")
-
-        return "\n".join(result)

@@ -1,3 +1,6 @@
+from ..constants import RacePhase
+
+
 def _round_div(n: int, d: int) -> int:
     return (2 * n + d) // (2 * d)
 
@@ -19,12 +22,12 @@ def section_boundaries(distance: int) -> list:
 
 
 def get_current_phase(current_position: float,
-                      course_distance: int) -> int:
+                      course_distance: int) -> RacePhase:
     phases = phase_boundaries(course_distance)
 
     for n, phase_end in enumerate(phases):
         if current_position <= phase_end:
-            return n
+            return RacePhase(n)
 
     raise ValueError(
         f'Position {current_position} is out of course distance range: '

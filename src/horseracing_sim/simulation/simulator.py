@@ -2,13 +2,14 @@ import random
 from copy import deepcopy
 from enum import Enum
 
-from .config import SimulationConfig
-from .initialisation import initialise_horse_states
-from .snapshots import FrameSnapshot
+from .config import SimulationConfig, SimulationInfo
+from .course_state import RuntimeCourse
+from .initialisation import initialise_horse_states, initialise_runtime_course
+from .runner import Runner
+from .snapshots import RaceSnapshot
 from ..horse import RaceEntry
-from ..horse_state import HorseState
 from ..race import Race
-from ..utils import derive_seed, random_seed
+from ..utils import derive_seed
 
 
 class SimState(Enum):
@@ -18,27 +19,42 @@ class SimState(Enum):
 
 
 class RaceSimulator:
-    def __init__(self, race: Race, *, seed: int | None = None, config: SimulationConfig = SimulationConfig()):
-        self.config: SimulationConfig = config
+    def __init__(
+            self,
+            race: Race,
+            *,
+            seed: int | None = None,
+            config: SimulationConfig | None = None
+    ):
+        self.config: SimulationConfig = config if config is not None else SimulationConfig()
         self.state: SimState = SimState.NOT_STARTED
-        self.seed: int = seed if seed is not None else random_seed()
 
-        self._race: Race = deepcopy(race)
-        self.race_entries: list[RaceEntry] = self._race.race_entries
+        self.race: Race = deepcopy(race)
+        self.race_entries: list[RaceEntry] = self.race.race_entries
 
-        self.horse_states: list[HorseState] = initialise_horse_states(
-            self.race_entries, self._race.course.distance
-        )
-        self._initial_horse_states: list[HorseState] = deepcopy(self.horse_states)
+        self.course: RuntimeCourse = initialise_runtime_course(self.race)
+
+        self.runners: tuple[Runner, ...] = initialise_horse_states(
+                self.race_entries, self.course
+            )
+        for rnr in self.runners:
+            rnr.reset_state()
 
         self.current_frame: int = 0
-        self.history: list[FrameSnapshot] = [
-            FrameSnapshot.record(self.current_frame, self.horse_states)
-        ]
+        initial_race_state = RaceSnapshot.record(self.current_frame, self.runners)
+        self.history: list[RaceSnapshot] = [initial_race_state]
+        self.previous_frame: RaceSnapshot = initial_race_state
 
-        self._rng = random.Random(
-            derive_seed(self._race.seed, self.seed)
-        )
+        self.seed: int = seed if seed is not None else derive_seed(self.race.seed, "simulator")
+        self._rng: random.Random = random.Random(self.seed)
+
+        for rnr in self.runners:
+            rnr.first_perception(
+                SimulationInfo(
+                    self.runners,
+                    self.previous_frame,
+                )
+            )
 
     def run(self):
         self.start()
@@ -47,53 +63,72 @@ class RaceSimulator:
             self.tick()
 
     def start(self):
-        for state in self.horse_states:
-            state.is_racing = True
+        if self.state is SimState.NOT_STARTED:
+            for rnr in self.runners:
+                rnr.state.is_racing = True
 
-        self.state = SimState.RUNNING
+            self.state = SimState.RUNNING
 
     def tick(self):
         if self.state is SimState.RUNNING:
             self.step()
             self.update_finish_state()
-            self.history.append(
-                FrameSnapshot.record(self.current_frame, self.horse_states)
-            )
+            current_race_state = RaceSnapshot.record(self.current_frame, self.runners)
+            self.history.append(current_race_state)
+            self.previous_frame = deepcopy(current_race_state)
 
     def step(self):
         self.current_frame += 1
 
-        for entry, state in zip(self.race_entries, self.horse_states):
-            if state.is_racing:
-                rng = random.Random(entry.seed)
-                state.pos.dist += rng.uniform(0.5, 2.0)
+        for rnr in self.runners:
+            if rnr.state.is_racing:
+                rnr.update(
+                    config=self.config,
+                    info=SimulationInfo(
+                        self.runners,
+                        self.previous_frame,
+                    )
+                )
 
     def update_finish_state(self):
-        for state in self.horse_states:
+        for rnr in self.runners:
             if (
-                    state.pos.dist >= self._race.course.distance
-                    and state.is_racing
+                    rnr.state.pos.dist >= self.race.course.distance
+                    and rnr.state.is_racing
             ):
-                state.is_racing = False
-                state.finish_frames = (
+                rnr.state.is_racing = False
+                rnr.state.finish_frames = (
                     self.current_frame - 1,
                     self.current_frame
                 )
 
         if all(
-                not state.is_racing for state in self.horse_states
+                not rnr.state.is_racing for rnr in self.runners
         ):
             self.state = SimState.FINISHED
 
-    def reset(self):
-        self.horse_states = deepcopy(self._initial_horse_states)
+    def reset(
+            self,
+            *,
+            reset_rng: bool = True
+    ):
         self.current_frame = 0
         self.state = SimState.NOT_STARTED
 
-        self._rng = random.Random(
-            derive_seed(self._race.seed, "simulator")
-        )
+        for rnr in self.runners:
+            rnr.reset_state(reset_rng)
 
-        self.history = [
-            FrameSnapshot.record(0, self.horse_states)
-        ]
+        initial_race_state = RaceSnapshot.record(self.current_frame, self.runners)
+        self.history = [initial_race_state]
+        self.previous_frame = deepcopy(initial_race_state)
+
+        for rnr in self.runners:
+            rnr.first_perception(
+                SimulationInfo(
+                    self.runners,
+                    self.previous_frame,
+                )
+            )
+
+        if reset_rng:
+            self._rng.seed(self.seed)

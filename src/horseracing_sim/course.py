@@ -1,4 +1,4 @@
-from typing import Any, Iterable
+from typing import Any
 
 from pydantic import (
     BaseModel,
@@ -8,13 +8,13 @@ from pydantic import (
     field_validator
 )
 
-from .events import CourseEventType, Straight, Corner
 from .constants import (
     Surface,
     DistanceCat,
     CourseID,
     TrackID,
 )
+from .events import CourseEventType
 
 
 class Course(BaseModel):
@@ -30,7 +30,7 @@ class Course(BaseModel):
     surface: Surface
     distance: int = Field(ge=1000, le=5000)
     width: float = Field(ge=1, default=22.5)
-    events: Iterable[CourseEventType] = Field(default_factory=tuple)
+    events: tuple[CourseEventType, ...] = Field(default_factory=tuple)
 
     @property
     def distance_cat(self) -> DistanceCat:
@@ -98,10 +98,3 @@ class Course(BaseModel):
     ) -> tuple[CourseEventType, ...]:
         return tuple(
             sorted(events, key=lambda event: (event.trigger_at, event.id)))
-
-
-class CourseState(BaseModel):
-    surface: Surface
-    width: float
-    gradient: float
-    section: Straight | Corner | None = None

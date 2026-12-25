@@ -1,7 +1,7 @@
 from .modifier_table import ModifierTable
-from ..constants import GroundCond, Mood, Surface, Grade, Strategy
+from ..constants import GroundCond, Mood, Surface, Grade, Strategy, PosKeepMode, RacePhase
 
-MOOD = ModifierTable(
+MOOD_MOD = ModifierTable(
     name="Mood Multiplier",
     source="pg. 5 [Base Stats]",
     values={
@@ -86,11 +86,36 @@ STRAT_PHASE = ModifierTable(
     name="Strategy-Phase Multiplier",
     source="pg.8 [Strategy Phase Modifier]",
     values={
-        Strategy.RUNAWAY: (1.063, 0.962, 0.95, 0.95),
-        Strategy.FRONT: (1.000, 0.980, 0.962, 0.962),
-        Strategy.PACE: (0.978, 0.991, 0.975, 0.975),
-        Strategy.LATE: (0.938, 0.998, 0.994, 0.994),
-        Strategy.END: (0.931, 1.000, 1.000, 1.000),
+        Strategy.RUNAWAY: {
+            RacePhase.EARLY: 1.063,
+            RacePhase.MID: 0.962,
+            RacePhase.LATE: 0.95,
+            RacePhase.FINAL: 0.95,
+        },
+        Strategy.FRONT: {
+            RacePhase.EARLY: 1.000,
+            RacePhase.MID: 0.980,
+            RacePhase.LATE: 0.962,
+            RacePhase.FINAL: 0.962,
+        },
+        Strategy.PACE: {
+            RacePhase.EARLY: 0.978,
+            RacePhase.MID: 0.991,
+            RacePhase.LATE: 0.975,
+            RacePhase.FINAL: 0.975
+        },
+        Strategy.LATE: {
+            RacePhase.EARLY: 0.938,
+            RacePhase.MID: 0.998,
+            RacePhase.LATE: 0.994,
+            RacePhase.FINAL: 0.994
+        },
+        Strategy.END: {
+            RacePhase.EARLY: 0.931,
+            RacePhase.MID: 1.000,
+            RacePhase.LATE: 1.000,
+            RacePhase.FINAL: 1.000
+        },
     },
     expected_keys=frozenset(Strategy),
 )
@@ -106,4 +131,35 @@ STRAT_HP = ModifierTable(
         Strategy.END: 0.995
     },
     expected_keys=frozenset(Strategy),
+)
+
+GRADE_DIST = ModifierTable(
+    name="Grade-Distance Multiplier",
+    source="pg.8 [Distance Proficiency Modifier]",
+    values={
+        Grade.S: 1.05,
+        Grade.A: 1.0,
+        Grade.B: 0.9,
+        Grade.C: 0.8,
+        Grade.D: 0.6,
+        Grade.E: 0.4,
+        Grade.F: 0.2,
+        Grade.G: 0.1,
+    },
+    expected_keys=frozenset(Grade),
+)
+
+POS_KEEP_MOD = ModifierTable(
+    name="Position Keep Modifier",
+    source="pg.25-27 [Position Keeping]",
+    values={
+        PosKeepMode.INACTIVE: (1.000, 1.000),
+        PosKeepMode.NORMAL: (1.000, 1.000),
+        PosKeepMode.SPEED_UP: (1.040, 1.040),
+        PosKeepMode.OVERTAKE: (1.050, 1.050),
+        PosKeepMode.PACE_UP: (1.040, 1.040),
+        PosKeepMode.PACE_DOWN: (0.945, 0.915),
+        PosKeepMode.PACE_UP_EX: (2.000, 2.000),
+    },
+    expected_keys=frozenset(PosKeepMode),
 )

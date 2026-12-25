@@ -20,7 +20,7 @@ class DistanceCat(Enum):
         for category in cls:
             if category.min_dist <= distance <= category.max_dist:
                 return category
-        raise ValueError('Distance out of categorisation range')
+        raise ValueError(f"Distance {distance} out of categorisation range")
 
 
 @unique
@@ -68,7 +68,9 @@ class Season(Enum):
 class Weather(Enum):
     SUNNY = 0
     CLOUDY = 1
-    RAIN = 2
+    LIGHT_RAIN = 2
+    HEAVY_RAIN = 3
+    SNOWING = 4
 
 
 @unique

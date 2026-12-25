@@ -1,6 +1,6 @@
 from typing import Literal, Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .constants import Surface
 
@@ -115,9 +115,32 @@ CourseEventType = Annotated[
     Field(discriminator="id")
 ]
 
-#
-# class CourseEvents(RootModel[list[CourseEventType]]):
-#     def sort(self):
-#         self.root.sort(
-#             key=lambda event: (event.trigger_at, event.id)
-#         )
+
+class StraightSection(CourseEvent):
+    start: Straight
+    end: Straight
+    length: int = Field(ge=1)
+    straight_id: int = Field(ge=1)
+    type: Literal[0, 1, 2, 3] = 0
+
+    @model_validator(mode="after")
+    def validate_section(self):
+        if not self.start.is_start:
+            raise ValueError("Straight start event must have is_start=True")
+
+        if self.end.is_start:
+            raise ValueError("Straight end event must have is_start=False")
+
+        if self.start.straight_id != self.end.straight_id:
+            raise ValueError("Straight events must have matching straight_id")
+
+        if self.start.type != self.end.type:
+            raise ValueError("Straight events must have matching type")
+
+        if self.end.trigger_at <= self.start.trigger_at:
+            raise ValueError("Straight end must occur after its start")
+
+        if self.length != self.end.trigger_at - self.start.trigger_at:
+            raise ValueError("Straight length does not match event positions")
+
+        return self

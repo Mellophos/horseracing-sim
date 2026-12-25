@@ -1,11 +1,10 @@
 from dataclasses import dataclass, asdict
-
-import math
 from typing import Any
 
-from horseracing_sim.constants import PosKeepMode
-from horseracing_sim.horse import RaceEntry
-from horseracing_sim.modifiers.stats import STRAT_HP, STRAT_PHASE
+from ..constants import PosKeepMode, RacePhase, HORSE_LANE
+from ..horse import RaceEntry
+from .health import calc_max_hp
+from .speed import calc_minimum_speed, calc_base_target_speed
 
 
 @dataclass(slots=True)
@@ -56,18 +55,29 @@ class HorseState:
 
     @classmethod
     def from_race_entry(
-        cls,
-        entry: RaceEntry,
-        pp: int,
-        base_spd: float,
-        course_dist: int,
+            cls,
+            entry: RaceEntry,
+            pp: int,
+            base_spd: float,
+            course_dist: int,
     ) -> "HorseState":
-        lane = pp * 0.625
-        hp = (
-            0.8 * STRAT_HP[entry.chosen_strat] * entry.final_stats.stamina + course_dist
+        lane = (pp * 0.625)
+        hp = calc_max_hp(
+            strategy=entry.chosen_strat,
+            stamina_stat=entry.final_stats.stamina,
+            course_dist=course_dist
         )
-        min_spd = 0.85 * base_spd + math.sqrt(200.0 * entry.final_stats.guts) * 0.001
-        base_target_spd = base_spd * STRAT_PHASE[entry.chosen_strat][0]
+        min_spd = calc_minimum_speed(
+            base_spd=base_spd,
+            guts_stat=entry.final_stats.guts
+        )
+        base_target_spd = calc_base_target_speed(
+            base_spd=base_spd,
+            strategy=entry.chosen_strat,
+            race_phase=RacePhase.EARLY,
+            speed_stat=entry.final_stats.speed,
+            dist_aptitude=entry.distance_apt
+        )
 
         return cls(
             pos=Position(
@@ -75,7 +85,7 @@ class HorseState:
                 lane=lane,
             ),
             speed=Speed(
-                current=0.0,
+                current=3.0,
                 target=base_target_spd,
                 base_target=base_target_spd,
                 minimum=min_spd,
@@ -171,7 +181,6 @@ class HorseStateSnapshot:
             "is_racing": self.is_racing,
             "finish_frames": self.finish_frames,
         }
-
 
 # class PositionKeeping(State.Compound):
 #     normal = State(value=PosKeepMode.NORMAL, initial=True)

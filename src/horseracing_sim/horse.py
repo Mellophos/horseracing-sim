@@ -20,7 +20,7 @@ from .constants import (
     StrategySelectionMode,
     HorseID,
 )
-from .modifiers import MOOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
+from .modifiers import MOOD_MOD, SURFACE_SPEED, SURFACE_POWER, GRADE_WIT
 from .utils import clamp, soft_cap, random_seed
 
 
@@ -157,7 +157,6 @@ class Entry:
 @dataclass
 class RaceEntry:
     horse: Horse
-    # post_position: int
 
     chosen_strat: Strategy
     mood: Mood
@@ -170,6 +169,7 @@ class RaceEntry:
     final_stats: Stats
 
     seed: int
+    _rng: random.Random
 
     scratched: bool = False
 
@@ -208,7 +208,7 @@ class RaceEntry:
         surf_aptitude = horse.aptitudes.surfaces[surface]
         strat_aptitude = horse.aptitudes.strategies[chosen_strat]
 
-        mood_coef = MOOD[mood]
+        mood_coef = MOOD_MOD[mood]
 
         raw_stats = {
             k: stat_clamp(soft_cap(v, 1200, 0.5))
@@ -247,4 +247,8 @@ class RaceEntry:
             final_stats=final_stats,
             scratched=scratched,
             seed=seed,
+            _rng=rng,
         )
+
+    def reset_rng(self):
+        self._rng.seed(self.seed)

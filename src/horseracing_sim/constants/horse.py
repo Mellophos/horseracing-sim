@@ -66,7 +66,7 @@ class Strategy(Enum):
             weights = [strategy_aptitudes[strategy].value
                        for strategy in strategies]
             return rng.choices(strategies, weights=weights, k=1)[0]
-        raise ValueError(
+        raise ValueError(  # type: ignore[unreachable-code]
             f'Unknown strategy selection mode: {mode!r}')
 
 

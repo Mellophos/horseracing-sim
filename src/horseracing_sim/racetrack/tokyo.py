@@ -152,7 +152,7 @@ class Tokyo(RacetrackBase):
     def build_turf_1800_main(events: EventBuilder):
         events.modify(
             0,
-            trigger_at=160, length=171
+            trigger_at=160, length=161
         )
 
     # This method is functionally the same as declaring the t2000_chute.
